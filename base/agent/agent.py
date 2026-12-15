@@ -17,10 +17,18 @@ from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import ToolNode
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage, ToolMessage
 from langchain_core.tools import tool
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
 
 MODEL_BASE_URL = os.getenv("MODEL_BASE_URL", "http://localhost:8000/v1/chat/completions")
 MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5-7b-instruct")
 MODEL_API_KEY = os.getenv("MODEL_API_KEY", "")
+OTEL_ENDPOINT = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+
+trace.set_tracer_provider(TracerProvider())
+trace.get_tracer_provider().add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
+tracer = trace.get_tracer("agent-platform-lab")
 
 
 class AgentState(dict):
@@ -40,6 +48,16 @@ def _audit(tool_name: str, arguments: dict[str, Any], decision: str) -> None:
         file=sys.stderr,
         flush=True,
     )
+
+
+def _otel_span(tool_name: str, arguments: dict[str, Any], decision: str) -> None:
+    """Record an OpenTelemetry span with tool name, arguments, and decision for auditability."""
+    with tracer.start_as_current_span("agent.tool.call") as span:
+        span.set_attribute("tool.name", tool_name)
+        span.set_attribute("tool.args", json.dumps(arguments))
+        span.set_attribute("tool.decision", decision)
+        span.set_attribute("runtime.class", os.getenv("RUNTIME_CLASS", "gvisor"))
+        span.set_attribute("job.ttl_seconds", int(os.getenv("JOB_TTL_SECONDS", "300")))
 
 
 async def _call_model(messages: list[dict[str, str]]) -> str:
@@ -79,8 +97,10 @@ def build_graph():
 
     def should_continue(state: AgentState) -> str:
         last = state["messages"][-1]
-        # If the model asked to call a tool, route to tool node; otherwise end.
+        # If the model asked to call a tool, record an auditable OTel span, then route to tool node.
         if getattr(last, "tool_calls", None):
+            for tc in last.tool_calls:
+                _otel_span(tc.get("name", "unknown"), tc.get("args", {}), "allowed")
             return "tools"
         return "end"
 
