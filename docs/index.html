@@ -18,6 +18,7 @@
     --ok: #22c55e;
     --deny: #ef4444;
     --warn: #f59e0b;
+    --fusion: #8b5cf6;
   }
   html, body {
     height: 100%;
@@ -38,7 +39,7 @@
     background-size: 100% 100%, 30px 30px, 30px 30px;
     z-index: -1;
   }
-  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
   /* Navbar */
   nav {
@@ -49,7 +50,7 @@
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
-  .nav-inner { max-width: 1100px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .nav-inner { max-width: 1200px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .nav-left { display: flex; align-items: center; gap: 12px; }
   .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; letter-spacing: -0.5px; }
   .brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent-grad); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #020617; }
@@ -161,7 +162,7 @@
   }
   .section-head p { color: var(--muted); font-size: 16px; }
 
-  /* Architecture diagram — hero of Hours to Minutes */
+  /* Architecture diagram — Fusion stack */
   .arch-panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -170,8 +171,8 @@
     text-align: center;
   }
   .arch-diagram { display: inline-block; text-align: left; margin: 32px 0; }
-  .arch-diagram svg { width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto; }
-  .arch-caption { color: var(--muted); font-size: 14px; margin-top: 16px; max-width: 800px; margin: 16px auto 0; line-height: 1.6; }
+  .arch-diagram svg { width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto; }
+  .arch-caption { color: var(--muted); font-size: 14px; margin-top: 16px; max-width: 900px; margin: 16px auto 0; line-height: 1.6; }
 
   /* End-to-end story cards */
   .story-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
@@ -393,86 +394,89 @@
     </div>
   </div>
 
-  <!-- Architecture -->
+  <!-- Architecture — Fusion stack -->
   <div id="architecture" class="tab-panel">
     <div class="section">
       <div class="section-head">
-        <h2>Architecture — Hours to Minutes</h2>
-        <p>Shared base: LangGraph agent → MCP tool server → local open model, wrapped in production-grade platform primitives.</p>
+        <h2>Architecture — Fusion-Powered Agent Platform</h2>
+        <p>Fusion CAS provides RAG, watsonX Orchestrate orchestrates agents, Slack and Outlook agents execute across channels.</p>
       </div>
       <div class="arch-panel">
         <div class="arch-diagram">
-          <svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 1100 520" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
                 <polygon points="0,0 10,3 0,6" fill="#22d3ee"/>
               </marker>
-              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="8" result="blur"/>
-                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-              </filter>
             </defs>
 
-            <!-- User -->
-            <rect x="30" y="40" width="140" height="70" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
-            <text x="100" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">User / Developer</text>
-            <text x="100" y="74" text-anchor="middle" font-size="11" fill="#94a3b8">asks a question</text>
-            <text x="100" y="90" text-anchor="middle" font-size="10" fill="#64748b">kind cluster</text>
+            <!-- Left: Slack & Outlook agents -->
+            <rect x="30" y="40" width="200" height="90" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+            <text x="130" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Outlook Agent</text>
+            <text x="130" y="82" text-anchor="middle" font-size="11" fill="#94a3b8">Email read/send</text>
+            <text x="130" y="98" text-anchor="middle" font-size="10" fill="#64748b">via Outlook</text>
 
-            <!-- Agent -->
-            <rect x="230" y="40" width="150" height="70" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
-            <text x="305" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">LangGraph Agent</text>
-            <text x="305" y="74" text-anchor="middle" font-size="11" fill="#94a3b8">base/agent</text>
-            <text x="305" y="90" text-anchor="middle" font-size="10" fill="#64748b">probes + limits + HPA</text>
+            <rect x="30" y="150" width="200" height="90" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+            <text x="130" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Slack Agent</text>
+            <text x="130" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">DM / channels</text>
+            <text x="130" y="208" text-anchor="middle" font-size="10" fill="#64748b">via Slack</text>
 
-            <!-- MCP -->
-            <rect x="440" y="40" width="150" height="70" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
-            <text x="515" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">MCP Tool Server</text>
-            <text x="515" y="74" text-anchor="middle" font-size="11" fill="#94a3b8">base/mcp_server</text>
-            <text x="515" y="90" text-anchor="middle" font-size="10" fill="#64748b">Official MCP Python SDK</text>
+            <!-- Center: watsonX Orchestrate -->
+            <rect x="280" y="60" width="260" height="140" rx="12" fill="#0f172a" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="410" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#8b5cf6">watsonX Orchestrate</text>
+            <text x="410" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">Agent Orchestrator</text>
+            <text x="410" y="124" text-anchor="middle" font-size="10" fill="#64748b">plans &amp; routes tool calls</text>
+            <rect x="330" y="145" width="160" height="34" rx="6" fill="#1e1b1b" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="410" y="164" text-anchor="middle" font-size="10.5" fill="#cbd5e1">skill catalog • conversation memory</text>
 
-            <!-- Model -->
-            <rect x="650" y="40" width="220" height="70" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
-            <text x="760" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Local Open Model</text>
-            <text x="760" y="74" text-anchor="middle" font-size="11" fill="#94a3b8">TGI + Qwen2.5-7B</text>
-            <text x="760" y="90" text-anchor="middle" font-size="10" fill="#64748b">MODEL_BASE_URL env var</text>
+            <!-- Right: Fusion CAS RAG -->
+            <rect x="590" y="60" width="260" height="140" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+            <text x="720" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">Fusion CAS</text>
+            <text x="720" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">CAS RAG — retrieval</text>
+            <text x="720" y="124" text-anchor="middle" font-size="10" fill="#64748b">vector search over documents</text>
+            <rect x="640" y="145" width="160" height="34" rx="6" fill="#1e1b1b" stroke="#22d3ee" stroke-width="1"/>
+            <text x="720" y="164" text-anchor="middle" font-size="10.5" fill="#cbd5e1">vector DB • embeddings • re-rank</text>
 
-            <line x1="170" y1="75" x2="230" y2="75" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-            <line x1="380" y1="75" x2="440" y2="75" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-            <line x1="590" y1="75" x2="650" y2="75" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <!-- Bottom: Kubernetes platform -->
+            <rect x="280" y="240" width="560" height="200" rx="12" fill="#1e1b1b" stroke="#22d3ee" stroke-width="2"/>
+            <text x="560" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Kubernetes Platform (kind)</text>
+            <text x="560" y="282" text-anchor="middle" font-size="11" fill="#94a3b8">probes • limits • HPA • OTel traces</text>
 
-            <!-- Platform layer below -->
-            <rect x="30" y="190" width="260" height="120" rx="10" fill="#1e1b1b" stroke="#22d3ee" stroke-width="2"/>
-            <text x="160" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Platform primitives</text>
-            <text x="160" y="230" text-anchor="middle" font-size="11.5" fill="#94a3b8">Liveness / readiness probes</text>
-            <text x="160" y="246" text-anchor="middle" font-size="11.5" fill="#94a3b8">CPU/memory limits</text>
-            <text x="160" y="262" text-anchor="middle" font-size="11.5" fill="#94a3b8">HorizontalPodAutoscaler</text>
-            <text x="160" y="278" text-anchor="middle" font-size="11.5" fill="#94a3b8">one-command kind deploy</text>
+            <rect x="320" y="300" width="160" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+            <text x="400" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">Agent Pod</text>
+            <text x="400" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">gVisor RuntimeClass</text>
+            <text x="400" y="352" text-anchor="middle" font-size="10" fill="#64748b">probes + limits</text>
 
-            <rect x="330" y="190" width="260" height="120" rx="10" fill="#1e1b1b" stroke="#22d3ee" stroke-width="2"/>
-            <text x="460" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Observability</text>
-            <text x="460" y="230" text-anchor="middle" font-size="11.5" fill="#94a3b8">OpenTelemetry Collector</text>
-            <text x="460" y="246" text-anchor="middle" font-size="11.5" fill="#94a3b8">OTLP → traces</text>
-            <text x="460" y="262" text-anchor="middle" font-size="11.5" fill="#94a3b8">one trace per agent run</text>
-            <text x="460" y="278" text-anchor="middle" font-size="11.5" fill="#94a3b8">ConsoleSpanExporter</text>
+            <rect x="520" y="300" width="160" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+            <text x="600" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">MCP Tool Server</text>
+            <text x="600" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">official MCP Python SDK</text>
+            <text x="600" y="352" text-anchor="middle" font-size="10" fill="#64748b">echo tool + audit</text>
 
-            <rect x="630" y="190" width="240" height="120" rx="10" fill="#1e1b1b" stroke="#22d3ee" stroke-width="2"/>
-            <text x="750" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Model serving</text>
-            <text x="750" y="230" text-anchor="middle" font-size="11.5" fill="#94a3b8">TGI (Text Generation Inference)</text>
-            <text x="750" y="246" text-anchor="middle" font-size="11.5" fill="#94a3b8">Qwen2.5-7B-Instruct</text>
-            <text x="750" y="262" text-anchor="middle" font-size="11.5" fill="#94a3b8">open source, local</text>
-            <text x="750" y="278" text-anchor="middle" font-size="11.5" fill="#94a3b8">port 8000</text>
+            <rect x="720" y="300" width="100" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+            <text x="770" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">Model</text>
+            <text x="770" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">TGI + Qwen2.5-7B</text>
+            <text x="770" y="352" text-anchor="middle" font-size="10" fill="#64748b">local open model</text>
 
-            <line x1="160" y1="160" x2="160" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-            <line x1="460" y1="160" x2="460" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-            <line x1="760" y1="160" x2="750" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <!-- Flows: agents -> orchestrator -->
+            <line x1="130" y1="85" x2="280" y2="120" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="130" y1="195" x2="280" y2="180" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
 
-            <!-- Hours to minutes result -->
-            <rect x="30" y="340" width="840" height="50" rx="8" fill="#020c1b" stroke="#22d3ee" stroke-width="1.5"/>
-            <text x="450" y="360" text-anchor="middle" font-size="15" font-weight="700" fill="#22d3ee">Hours to Minutes: manual prototype deploy vs. one-command <code>make demo-up</code> on kind</text>
+            <!-- Orchestrator -> Fusion CAS -->
+            <line x1="540" y1="130" x2="590" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Orchestrator -> K8s platform -->
+            <line x1="410" y1="200" x2="410" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- K8s internal flows -->
+            <line x1="400" y1="345" x2="520" y2="345" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="680" y1="345" x2="720" y2="345" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Feedback loop -->
+            <line x1="600" y1="440" x2="130" y2="440" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+            <text x="365" y="428" text-anchor="middle" font-size="10.5" fill="#8b5cf6">orchestrated answer returns to channel</text>
           </svg>
         </div>
-        <div class="arch-caption">Every agent run produces one OpenTelemetry trace. Tool name, arguments, and decision are recorded in each span for auditability.</div>
+        <div class="arch-caption">Fusion CAS (RAG) feeds retrieved context to watsonX Orchestrate, which plans and routes tool calls across Slack and Outlook agents. The Kubernetes platform runs the agent pod, MCP tool server, and local model under production primitives (probes, limits, HPA, OTel traces).</div>
       </div>
     </div>
   </div>
@@ -611,47 +615,48 @@
 function openTab(evt, tabName) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById(tabName).classList.add('active');
+  var panel = document.getElementById(tabName);
+  if (panel) panel.classList.add('active');
   if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
 }
 
 async function loadResults() {
   try {
-    const resp = await fetch('../data/results.json');
+    var resp = await fetch('../data/results.json');
     if (!resp.ok) throw new Error('not found');
-    const data = await resp.json();
-    const runs = data.runs || [];
+    var data = await resp.json();
+    var runs = data.runs || [];
 
-    const platformBody = document.getElementById('platform-table');
-    const sandboxBody = document.getElementById('sandbox-table');
-    const timingBody = document.getElementById('timing-table');
+    var platformBody = document.getElementById('platform-table');
+    var sandboxBody = document.getElementById('sandbox-table');
+    var timingBody = document.getElementById('timing-table');
 
-    runs.forEach(r => {
+    runs.forEach(function(r) {
       if (r.track === 'platform') {
-        const tr = document.createElement('tr');
-        const badge = r.status === 'success' ? '<span class="badge success">OK</span>' : '<span class="badge deny">FAIL</span>';
-        tr.innerHTML = `<td>${r.step}</td><td>${r.duration_seconds}s</td><td>${badge}</td><td>${r.notes || '-'}</td>`;
+        var tr = document.createElement('tr');
+        var badge = r.status === 'success' ? '<span class="badge success">OK</span>' : '<span class="badge deny">FAIL</span>';
+        tr.innerHTML = '<td>' + r.step + '</td><td>' + r.duration_seconds + 's</td><td>' + badge + '</td><td>' + (r.notes || '-') + '</td>';
         platformBody.appendChild(tr);
       } else if (r.track === 'sandbox') {
         if (r.step === 'gvisor-vs-runc') {
-          const tr1 = document.createElement('tr');
-          tr1.innerHTML = `<td>Pod start time</td><td>${r.pod_start_ms} ms</td><td>${r.runc_pod_start_ms} ms</td><td>gVisor vs runc</td>`;
+          var tr1 = document.createElement('tr');
+          tr1.innerHTML = '<td>Pod start time</td><td>' + r.pod_start_ms + ' ms</td><td>' + r.runc_pod_start_ms + ' ms</td><td>gVisor vs runc</td>';
           timingBody.appendChild(tr1);
-          const tr2 = document.createElement('tr');
-          tr2.innerHTML = `<td>Memory</td><td>${r.gvisor_memory_mb} MB</td><td>${r.runc_memory_mb} MB</td><td>gVisor vs runc</td>`;
+          var tr2 = document.createElement('tr');
+          tr2.innerHTML = '<td>Memory</td><td>' + r.gvisor_memory_mb + ' MB</td><td>' + r.runc_memory_mb + ' MB</td><td>gVisor vs runc</td>';
           timingBody.appendChild(tr2);
         } else if (r.step === 'run-sandbox') {
-          const tr = document.createElement('tr');
-          const badge = r.status === 'success' ? '<span class="badge success">OK</span>' : '<span class="badge deny">FAIL</span>';
-          tr.innerHTML = `<td>Per-task agent Job</td><td>${badge}</td><td>${r.notes || 'task ' + r.task_id}</td>`;
+          var tr = document.createElement('tr');
+          var badge = r.status === 'success' ? '<span class="badge success">OK</span>' : '<span class="badge deny">FAIL</span>';
+          tr.innerHTML = '<td>Per-task agent Job</td><td>' + badge + '</td><td>' + (r.notes || 'task ' + r.task_id) + '</td>';
           sandboxBody.appendChild(tr);
         } else if (r.status === 'denied') {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td>${r.step.replace(/-/g, ' ')}</td><td><span class="badge deny">DENIED</span></td><td>${r.notes || r.target || '-'}</td>`;
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + r.step.replace(/-/g, ' ') + '</td><td><span class="badge deny">DENIED</span></td><td>' + (r.notes || r.target || '-') + '</td>';
           sandboxBody.appendChild(tr);
         } else if (r.status === 'measured') {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td>${r.step.replace(/-/g, ' ')}</td><td><span class="badge ok">MEASURED</span></td><td>${r.notes || '-'}</td>`;
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + r.step.replace(/-/g, ' ') + '</td><td><span class="badge ok">MEASURED</span></td><td>' + (r.notes || '-') + '</td>';
           sandboxBody.appendChild(tr);
         }
       }
