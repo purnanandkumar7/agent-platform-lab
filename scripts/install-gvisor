@@ -4,11 +4,11 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 case "$(uname -m)" in x86_64) ARCH=x86_64 ;; arm64|aarch64) ARCH=aarch64 ;; esac
-URL="https://storage.googleapis.com/gvisor/releases/release/latest/$ARCH"
+BASE="https://storage.googleapis.com/gvisor/releases/release/latest/$ARCH"
 TMP=$(mktemp -d)
-curl -fsSL -o "$TMP/runsc" "$URL/runsc"
-curl -fsSL -o "$TMP/containerd-shim-runsc-v1" "$URL/containerd-shim-runsc-v1"
-chmod +x "$TMP"/*
+# The release bucket ships a tarball; runsc and the containerd shim are static binaries at its top level.
+curl -fsSL -o "$TMP/gvisor.tar.bz2" "$BASE/gvisor.tar.bz2"
+tar -xjf "$TMP/gvisor.tar.bz2" -C "$TMP"
 
 for node in $(kind get nodes --name "$CLUSTER"); do
   docker cp "$TMP/runsc" "$node:/usr/local/bin/runsc"

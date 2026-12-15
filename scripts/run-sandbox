@@ -55,7 +55,7 @@ for f in "$ROOT"/track-sandbox/tests/*.yaml; do
   if [ $rc -ne 0 ] && echo "$flat" | grep -q "denied the request" && echo "$flat" | grep -q "sandbox-guardrails/$rule"; then a=deny
   elif [ $rc -ne 0 ] && echo "$flat" | grep -q "denied the request"; then a=denied-by-other-rule
   else a=admit; kubectl delete -f "$f" --ignore-not-found >/dev/null 2>&1; fi
-  $REC add track=sandbox id="admission-$id" name="Pod violating '$id' is rejected by rule '$rule'" layer=kyverno expected=deny actual=$a "detail=$(echo "$flat" | grep -o 'policy sandbox-guardrails/[a-z-]* fail[^.]*' | head -1)"
+  $REC add track=sandbox id="admission-$id" name="Pod violating '$id' is rejected by rule '$rule'" layer=kyverno expected=deny actual=$a "detail=$(echo "$flat" | sed 's/.*denied the request: //' | cut -c1-260)"
 done
 
 # 5. Short-lived, audience-bound service-account token (TokenRequest; API minimum lifetime is 10 minutes).
