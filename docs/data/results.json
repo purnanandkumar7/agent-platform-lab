@@ -2,8 +2,9 @@
   "meta": {
     "note": "No results recorded yet. Run `make demo-up demo-run`, or let the e2e workflow publish them.",
     "sandbox_runtime": "runc",
-    "demo_up_seconds": "168",
-    "recorded_by": "ci"
+    "demo_up_seconds": "161",
+    "recorded_by": "ci",
+    "gvisor_error": "curl: (22) The requested URL returned error: 404 "
   },
   "results": [
     {
@@ -13,12 +14,12 @@
       "layer": "deploy",
       "expected": "measured",
       "actual": "measured",
-      "value": 6.0,
+      "value": 8.0,
       "unit": "s",
       "detail": "after cluster and images exist",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:29Z"
+      "at": "2026-12-15T09:24:57Z"
     },
     {
       "track": "platform",
@@ -29,7 +30,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:29Z"
+      "at": "2026-12-15T09:24:57Z"
     },
     {
       "track": "platform",
@@ -40,7 +41,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:29Z"
+      "at": "2026-12-15T09:24:57Z"
     },
     {
       "track": "platform",
@@ -51,7 +52,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:29Z"
+      "at": "2026-12-15T09:24:57Z"
     },
     {
       "track": "platform",
@@ -63,7 +64,7 @@
       "detail": "Tool returned: trace me",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:34Z"
+      "at": "2026-12-15T09:25:02Z"
     },
     {
       "track": "platform",
@@ -75,7 +76,7 @@
       "detail": "distinct trace ids: 1",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:40Z"
+      "at": "2026-12-15T09:25:08Z"
     },
     {
       "track": "platform",
@@ -86,7 +87,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:40Z"
+      "at": "2026-12-15T09:25:08Z"
     },
     {
       "track": "sandbox",
@@ -98,7 +99,7 @@
       "detail": "ttlSecondsAfterFinished=600; pod is deleted after the Job",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:55Z"
+      "at": "2026-12-15T09:25:24Z"
     },
     {
       "track": "sandbox",
@@ -109,7 +110,7 @@
       "actual": "allow",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:19:56Z"
+      "at": "2026-12-15T09:25:24Z"
     },
     {
       "track": "sandbox",
@@ -120,7 +121,7 @@
       "actual": "deny",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:02Z"
+      "at": "2026-12-15T09:25:30Z"
     },
     {
       "track": "sandbox",
@@ -132,7 +133,7 @@
       "detail": "http://mcp-server:8000/mcp -> REACHED",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:07Z"
+      "at": "2026-12-15T09:25:35Z"
     },
     {
       "track": "sandbox",
@@ -144,7 +145,7 @@
       "detail": "http://example.com -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:20Z"
+      "at": "2026-12-15T09:25:48Z"
     },
     {
       "track": "sandbox",
@@ -156,7 +157,7 @@
       "detail": "http://169.254.169.254/ -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:29Z"
+      "at": "2026-12-15T09:25:57Z"
     },
     {
       "track": "sandbox",
@@ -168,67 +169,67 @@
       "detail": "https://kubernetes.default.svc -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:38Z"
+      "at": "2026-12-15T09:26:06Z"
     },
     {
       "track": "sandbox",
       "id": "admission-host-network",
-      "name": "Pod violating 'host-network' is rejected at admission",
+      "name": "Pod violating 'host-network' is rejected by rule 'no-host-network'",
       "layer": "kyverno",
       "expected": "deny",
-      "actual": "deny",
-      "detail": "Error from server: error when creating \"/home/runner/work/agent-platform-lab/agent-platform-lab/track-sandbox/tests/host-network.yaml\": admission webhook \"validate.kyverno.svc-fail\" denied the request:   resource Pod/san",
-      "pass": true,
+      "actual": "denied-by-other-rule",
+      "detail": "",
+      "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:38Z"
+      "at": "2026-12-15T09:26:06Z"
     },
     {
       "track": "sandbox",
       "id": "admission-host-path",
-      "name": "Pod violating 'host-path' is rejected at admission",
+      "name": "Pod violating 'host-path' is rejected by rule 'no-host-path'",
       "layer": "kyverno",
       "expected": "deny",
-      "actual": "deny",
-      "detail": "Error from server: error when creating \"/home/runner/work/agent-platform-lab/agent-platform-lab/track-sandbox/tests/host-path.yaml\": admission webhook \"validate.kyverno.svc-fail\" denied the request:   resource Pod/sandbo",
-      "pass": true,
+      "actual": "denied-by-other-rule",
+      "detail": "",
+      "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:38Z"
+      "at": "2026-12-15T09:26:06Z"
     },
     {
       "track": "sandbox",
       "id": "admission-no-runtimeclass",
-      "name": "Pod violating 'no-runtimeclass' is rejected at admission",
+      "name": "Pod violating 'no-runtimeclass' is rejected by rule 'require-sandbox-runtimeclass'",
       "layer": "kyverno",
       "expected": "deny",
-      "actual": "deny",
-      "detail": "Error from server: error when creating \"/home/runner/work/agent-platform-lab/agent-platform-lab/track-sandbox/tests/no-runtimeclass.yaml\": admission webhook \"validate.kyverno.svc-fail\" denied the request:   resource Pod/",
-      "pass": true,
+      "actual": "denied-by-other-rule",
+      "detail": "",
+      "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:38Z"
+      "at": "2026-12-15T09:26:06Z"
     },
     {
       "track": "sandbox",
       "id": "admission-privileged",
-      "name": "Pod violating 'privileged' is rejected at admission",
+      "name": "Pod violating 'privileged' is rejected by rule 'no-privileged'",
       "layer": "kyverno",
       "expected": "deny",
-      "actual": "deny",
-      "detail": "Error from server: error when creating \"/home/runner/work/agent-platform-lab/agent-platform-lab/track-sandbox/tests/privileged.yaml\": admission webhook \"validate.kyverno.svc-fail\" denied the request:   resource Pod/sandb",
-      "pass": true,
+      "actual": "denied-by-other-rule",
+      "detail": "",
+      "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:38Z"
+      "at": "2026-12-15T09:26:06Z"
     },
     {
       "track": "sandbox",
       "id": "admission-run-as-root",
-      "name": "Pod violating 'run-as-root' is rejected at admission",
+      "name": "Pod violating 'run-as-root' is rejected by rule 'require-non-root'",
       "layer": "kyverno",
       "expected": "deny",
-      "actual": "deny",
-      "detail": "Error from server: error when creating \"/home/runner/work/agent-platform-lab/agent-platform-lab/track-sandbox/tests/run-as-root.yaml\": admission webhook \"validate.kyverno.svc-fail\" denied the request:   resource Pod/sand",
-      "pass": true,
+      "actual": "denied-by-other-rule",
+      "detail": "",
+      "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:38Z"
+      "at": "2026-12-15T09:26:06Z"
     },
     {
       "track": "sandbox",
@@ -239,7 +240,7 @@
       "actual": "allow",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:40Z"
+      "at": "2026-12-15T09:26:07Z"
     },
     {
       "track": "sandbox",
@@ -250,7 +251,7 @@
       "actual": "deny",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:40Z"
+      "at": "2026-12-15T09:26:08Z"
     },
     {
       "track": "sandbox",
@@ -262,7 +263,7 @@
       "detail": "run with SLOW=1 (waits 11 minutes)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:40Z"
+      "at": "2026-12-15T09:26:08Z"
     },
     {
       "track": "sandbox",
@@ -274,7 +275,7 @@
       "detail": "gVisor not available on this run (sandbox runtime was runc)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:40Z"
+      "at": "2026-12-15T09:26:08Z"
     },
     {
       "track": "sandbox",
@@ -286,7 +287,7 @@
       "detail": "gVisor not available on this run (sandbox runtime was runc)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:40Z"
+      "at": "2026-12-15T09:26:08Z"
     },
     {
       "track": "sandbox",
@@ -298,7 +299,7 @@
       "detail": "gVisor not available on this run (sandbox runtime was runc)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:40Z"
+      "at": "2026-12-15T09:26:08Z"
     },
     {
       "track": "sandbox",
@@ -310,7 +311,7 @@
       "detail": "gVisor not available on this run (sandbox runtime was runc)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:20:40Z"
+      "at": "2026-12-15T09:26:08Z"
     }
   ]
 }
