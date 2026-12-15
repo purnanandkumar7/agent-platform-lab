@@ -45,6 +45,7 @@ def main():
         d["results"] = [r for r in d["results"] if r["track"] != args[0]]
     elif cmd == "meta":
         d["meta"].update(kv(args))
+        d["meta"] = {k: v for k, v in d["meta"].items() if v != ""}  # empty value clears a key
     elif cmd == "add":
         r = kv(args)
         for k in ("value",):

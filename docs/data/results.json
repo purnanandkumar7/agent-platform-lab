@@ -2,8 +2,7 @@
   "meta": {
     "sandbox_runtime": "runsc",
     "demo_up_seconds": "170",
-    "recorded_by": "ci",
-    "gvisor_error": "containerd github.com/containerd/containerd v1.7.15 926c9586fe4a6236699318391cd44976a98e31f1   restrict_oom_score_adj = false  [plugins.\"io.containerd.grpc.v1.cri\".containerd.runtimes.runsc]   runtime_type = \"io.containerd.runsc.v1\" node/agent-platform-lab-control-plane condition met probe kernel: Error from server (BadRequest): container \"p\" in pod \"gvisor-probe\" is waiting to start: ContainerCreating probe events: Successfully assigned default/gvisor-probe to agent-platform-lab-control-plane Failed to create pod sandbox: rpc error: code = Unimplemented desc = failed to create containerd task: failed to start shim: start failed: unsupported shim version (3): not implemented  "
+    "recorded_by": "ci"
   },
   "results": [
     {

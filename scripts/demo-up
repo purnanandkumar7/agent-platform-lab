@@ -27,6 +27,7 @@ kubectl create -f https://github.com/kyverno/kyverno/releases/download/v1.12.5/i
 kubectl -n kyverno rollout status deploy/kyverno-admission-controller --timeout=300s
 
 RUNTIME_HANDLER=runc
+$REC meta "gvisor_error="
 if [ "${GVISOR:-0}" = "1" ]; then
   echo "==> gVisor (runsc) on kind node"
   if bash "$ROOT/scripts/install-gvisor" >/tmp/gvisor-install.log 2>&1; then
