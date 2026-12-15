@@ -1,7 +1,7 @@
 {
   "meta": {
     "sandbox_runtime": "runsc",
-    "demo_up_seconds": "194",
+    "demo_up_seconds": "184",
     "recorded_by": "ci"
   },
   "results": [
@@ -12,12 +12,12 @@
       "layer": "deploy",
       "expected": "measured",
       "actual": "measured",
-      "value": 8.0,
+      "value": 7.0,
       "unit": "s",
       "detail": "after cluster and images exist",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:18Z"
+      "at": "2026-12-15T11:46:18Z"
     },
     {
       "track": "platform",
@@ -28,7 +28,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:18Z"
+      "at": "2026-12-15T11:46:18Z"
     },
     {
       "track": "platform",
@@ -39,7 +39,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:18Z"
+      "at": "2026-12-15T11:46:18Z"
     },
     {
       "track": "platform",
@@ -50,7 +50,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:19Z"
+      "at": "2026-12-15T11:46:18Z"
     },
     {
       "track": "platform",
@@ -62,7 +62,7 @@
       "detail": "Tool returned: trace me",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:23Z"
+      "at": "2026-12-15T11:46:23Z"
     },
     {
       "track": "platform",
@@ -74,7 +74,7 @@
       "detail": "distinct trace ids: 1",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:29Z"
+      "at": "2026-12-15T11:46:29Z"
     },
     {
       "track": "platform",
@@ -85,7 +85,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:29Z"
+      "at": "2026-12-15T11:46:29Z"
     },
     {
       "track": "sandbox",
@@ -97,7 +97,7 @@
       "detail": "ttlSecondsAfterFinished=600; pod is deleted after the Job",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:44Z"
+      "at": "2026-12-15T11:46:43Z"
     },
     {
       "track": "sandbox",
@@ -108,7 +108,7 @@
       "actual": "allow",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:44Z"
+      "at": "2026-12-15T11:46:43Z"
     },
     {
       "track": "sandbox",
@@ -119,7 +119,7 @@
       "actual": "deny",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:52Z"
+      "at": "2026-12-15T11:46:50Z"
     },
     {
       "track": "sandbox",
@@ -131,7 +131,7 @@
       "detail": "http://mcp-server:8000/mcp -> REACHED",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:04:57Z"
+      "at": "2026-12-15T11:46:53Z"
     },
     {
       "track": "sandbox",
@@ -143,7 +143,7 @@
       "detail": "http://example.com -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:11Z"
+      "at": "2026-12-15T11:47:06Z"
     },
     {
       "track": "sandbox",
@@ -155,7 +155,7 @@
       "detail": "http://169.254.169.254/ -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:20Z"
+      "at": "2026-12-15T11:47:15Z"
     },
     {
       "track": "sandbox",
@@ -167,7 +167,7 @@
       "detail": "https://kubernetes.default.svc -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:28Z"
+      "at": "2026-12-15T11:47:23Z"
     },
     {
       "track": "sandbox",
@@ -179,7 +179,7 @@
       "detail": "resource Pod/sandbox/attack-host-network was blocked due to the following policies sandbox-guardrails: no-host-network: 'validation error: hostNetwork is not allowed. rule no-host-network failed at path /spec/hostNetwork/' ",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:28Z"
+      "at": "2026-12-15T11:47:24Z"
     },
     {
       "track": "sandbox",
@@ -191,7 +191,7 @@
       "detail": "resource Pod/sandbox/attack-host-path was blocked due to the following policies sandbox-guardrails: no-host-path: 'validation error: hostPath volumes are not allowed. rule no-host-path failed at path /spec/volumes/0/hostPath/' ",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:29Z"
+      "at": "2026-12-15T11:47:24Z"
     },
     {
       "track": "sandbox",
@@ -203,7 +203,7 @@
       "detail": "resource Pod/sandbox/attack-no-runtimeclass was blocked due to the following policies sandbox-guardrails: require-sandbox-runtimeclass: 'validation error: pod must use the sandbox RuntimeClass. rule require-sandbox-runtimeclass failed at path /spec/runtimeClas",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:29Z"
+      "at": "2026-12-15T11:47:24Z"
     },
     {
       "track": "sandbox",
@@ -215,7 +215,7 @@
       "detail": "resource Pod/sandbox/attack-privileged was blocked due to the following policies sandbox-guardrails: no-privileged: 'validation error: privileged containers are not allowed. rule no-privileged failed at path /spec/containers/0/securityContext/privileged/' ",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:29Z"
+      "at": "2026-12-15T11:47:24Z"
     },
     {
       "track": "sandbox",
@@ -227,7 +227,7 @@
       "detail": "resource Pod/sandbox/attack-run-as-root was blocked due to the following policies sandbox-guardrails: require-non-root: 'validation error: pod must set securityContext.runAsNonRoot=true. rule require-non-root failed at path /spec/securityContext/runAsNonRoot/'",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:29Z"
+      "at": "2026-12-15T11:47:24Z"
     },
     {
       "track": "sandbox",
@@ -238,7 +238,7 @@
       "actual": "allow",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:30Z"
+      "at": "2026-12-15T11:47:25Z"
     },
     {
       "track": "sandbox",
@@ -249,7 +249,7 @@
       "actual": "deny",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:30Z"
+      "at": "2026-12-15T11:47:25Z"
     },
     {
       "track": "sandbox",
@@ -261,7 +261,7 @@
       "detail": "run with SLOW=1 (waits 11 minutes)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T11:05:30Z"
+      "at": "2026-12-15T11:47:25Z"
     },
     {
       "track": "sandbox",
@@ -270,12 +270,12 @@
       "layer": "runtime",
       "expected": "measured",
       "actual": "measured",
-      "value": 991.0,
+      "value": 987.0,
       "unit": "ms",
-      "detail": "samples:  1216 991 972 946 991",
+      "detail": "samples:  415 987 997 986 992",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:08:21Z"
+      "at": "2026-12-15T11:50:15Z"
     },
     {
       "track": "sandbox",
@@ -284,12 +284,12 @@
       "layer": "runtime",
       "expected": "measured",
       "actual": "measured",
-      "value": 9.6,
+      "value": 6.8,
       "unit": "MB",
-      "detail": "node 1554.43 -> 1602.56 MB across 5 pods",
+      "detail": "node 1654.78 -> 1688.58 MB across 5 pods",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:08:45Z"
+      "at": "2026-12-15T11:50:40Z"
     },
     {
       "track": "sandbox",
@@ -298,12 +298,12 @@
       "layer": "runtime",
       "expected": "measured",
       "actual": "measured",
-      "value": 991.0,
+      "value": 989.0,
       "unit": "ms",
-      "detail": "samples:  806 991 991 990 1654",
+      "detail": "samples:  919 989 989 989 991",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:09:37Z"
+      "at": "2026-12-15T11:51:31Z"
     },
     {
       "track": "sandbox",
@@ -312,12 +312,12 @@
       "layer": "runtime",
       "expected": "measured",
       "actual": "measured",
-      "value": 51.6,
+      "value": 45.7,
       "unit": "MB",
-      "detail": "node 1555.46 -> 1813.5 MB across 5 pods",
+      "detail": "node 1648.64 -> 1876.99 MB across 5 pods",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:10:02Z"
+      "at": "2026-12-15T11:51:55Z"
     },
     {
       "track": "sandbox",
@@ -325,11 +325,11 @@
       "name": "Kernel visible inside pod (runc)",
       "layer": "runtime",
       "expected": "measured",
-      "actual": "failed",
-      "detail": "error: error from server (NotFound): pods \"kernel-runc\" not found in namespace \"bench\"",
-      "pass": false,
+      "actual": "measured",
+      "detail": "Linux version 7.0.0-1020-azure (buildd@lcy02-amd64-082) (x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026",
+      "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:10:05Z"
+      "at": "2026-12-15T11:51:59Z"
     },
     {
       "track": "sandbox",
@@ -337,11 +337,11 @@
       "name": "Kernel visible inside pod (gvisor)",
       "layer": "runtime",
       "expected": "measured",
-      "actual": "failed",
-      "detail": "error: error from server (NotFound): pods \"kernel-gvisor\" not found in namespace \"bench\"",
-      "pass": false,
+      "actual": "measured",
+      "detail": "Linux version 4.4.0 #1 SMP Sun Jan 10 15:06:54 PST 2016",
+      "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T11:10:05Z"
+      "at": "2026-12-15T11:52:01Z"
     }
   ]
 }
