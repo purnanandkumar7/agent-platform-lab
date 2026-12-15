@@ -406,77 +406,110 @@
       <div class="arch-panel">
         <div class="arch-diagram">
           <svg viewBox="0 0 1100 520" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 10,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-
-            <!-- Left: Slack & Outlook agents -->
-            <rect x="30" y="40" width="200" height="90" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
-            <text x="130" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Outlook Agent</text>
-            <text x="130" y="82" text-anchor="middle" font-size="11" fill="#94a3b8">Email read/send</text>
-            <text x="130" y="98" text-anchor="middle" font-size="10" fill="#64748b">via Outlook</text>
-
-            <rect x="30" y="150" width="200" height="90" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
-            <text x="130" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Slack Agent</text>
-            <text x="130" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">DM / channels</text>
-            <text x="130" y="208" text-anchor="middle" font-size="10" fill="#64748b">via Slack</text>
-
-            <!-- Center: watsonX Orchestrate -->
-            <rect x="280" y="60" width="260" height="140" rx="12" fill="#0f172a" stroke="#8b5cf6" stroke-width="2"/>
-            <text x="410" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#8b5cf6">watsonX Orchestrate</text>
-            <text x="410" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">Agent Orchestrator</text>
-            <text x="410" y="124" text-anchor="middle" font-size="10" fill="#64748b">plans &amp; routes tool calls</text>
-            <rect x="330" y="145" width="160" height="34" rx="6" fill="#1e1b1b" stroke="#8b5cf6" stroke-width="1"/>
-            <text x="410" y="164" text-anchor="middle" font-size="10.5" fill="#cbd5e1">skill catalog • conversation memory</text>
-
-            <!-- Right: Fusion CAS RAG -->
-            <rect x="590" y="60" width="260" height="140" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
-            <text x="720" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">Fusion CAS</text>
-            <text x="720" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">CAS RAG — retrieval</text>
-            <text x="720" y="124" text-anchor="middle" font-size="10" fill="#64748b">vector search over documents</text>
-            <rect x="640" y="145" width="160" height="34" rx="6" fill="#1e1b1b" stroke="#22d3ee" stroke-width="1"/>
-            <text x="720" y="164" text-anchor="middle" font-size="10.5" fill="#cbd5e1">vector DB • embeddings • re-rank</text>
-
-            <!-- Bottom: Kubernetes platform -->
-            <rect x="280" y="240" width="560" height="200" rx="12" fill="#1e1b1b" stroke="#22d3ee" stroke-width="2"/>
-            <text x="560" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Kubernetes Platform (kind)</text>
-            <text x="560" y="282" text-anchor="middle" font-size="11" fill="#94a3b8">probes • limits • HPA • OTel traces</text>
-
-            <rect x="320" y="300" width="160" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-            <text x="400" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">Agent Pod</text>
-            <text x="400" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">gVisor RuntimeClass</text>
-            <text x="400" y="352" text-anchor="middle" font-size="10" fill="#64748b">probes + limits</text>
-
-            <rect x="520" y="300" width="160" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-            <text x="600" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">MCP Tool Server</text>
-            <text x="600" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">official MCP Python SDK</text>
-            <text x="600" y="352" text-anchor="middle" font-size="10" fill="#64748b">echo tool + audit</text>
-
-            <rect x="720" y="300" width="100" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-            <text x="770" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">Model</text>
-            <text x="770" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">TGI + Qwen2.5-7B</text>
-            <text x="770" y="352" text-anchor="middle" font-size="10" fill="#64748b">local open model</text>
-
-            <!-- Flows: agents -> orchestrator -->
-            <line x1="130" y1="85" x2="280" y2="120" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-            <line x1="130" y1="195" x2="280" y2="180" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <!-- Orchestrator -> Fusion CAS -->
-            <line x1="540" y1="130" x2="590" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <!-- Orchestrator -> K8s platform -->
-            <line x1="410" y1="200" x2="410" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <!-- K8s internal flows -->
-            <line x1="400" y1="345" x2="520" y2="345" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-            <line x1="680" y1="345" x2="720" y2="345" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <!-- Feedback loop -->
-            <line x1="600" y1="440" x2="130" y2="440" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
-            <text x="365" y="428" text-anchor="middle" font-size="10.5" fill="#8b5cf6">orchestrated answer returns to channel</text>
-          </svg>
+                      <defs>
+                        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                          <polygon points="0,0 10,3 0,6" fill="#22d3ee"/>
+                        </marker>
+                        <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                          <polygon points="0,0 10,3 0,6" fill="#8b5cf6"/>
+                        </marker>
+                        <marker id="arrow-cyan" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                          <polygon points="0,0 10,3 0,6" fill="#22d3ee"/>
+                        </marker>
+                        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                          <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                          <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                          </feMerge>
+                        </filter>
+                      </defs>
+                      <style>
+                        .node { transition: all 0.3s ease; cursor: default; }
+                        .node:hover { filter: url(#glow); transform: scale(1.02); }
+                        .flow-line { animation: dash 2s linear infinite; }
+                        @keyframes dash {
+                          0% { stroke-dashoffset: 100; }
+                          100% { stroke-dashoffset: 0; }
+                        }
+                        .pulse-node { animation: pulse 3s ease-in-out infinite; }
+                        @keyframes pulse {
+                          0%, 100% { opacity: 1; }
+                          50% { opacity: 0.7; }
+                        }
+                      </style>
+          
+                      <!-- Channel layer -->
+                      <rect x="30" y="40" width="200" height="90" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="2" class="node pulse-node"/>
+                      <text x="130" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Outlook Agent</text>
+                      <text x="130" y="82" text-anchor="middle" font-size="11" fill="#94a3b8">Email read/send</text>
+                      <text x="130" y="98" text-anchor="middle" font-size="10" fill="#64748b">via Outlook</text>
+          
+                      <rect x="30" y="150" width="200" height="90" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="2" class="node pulse-node"/>
+                      <text x="130" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Slack Agent</text>
+                      <text x="130" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">DM / channels</text>
+                      <text x="130" y="208" text-anchor="middle" font-size="10" fill="#64748b">via Slack</text>
+          
+                      <!-- Center: Orchestrator -->
+                      <rect x="280" y="60" width="260" height="140" rx="12" fill="#0f172a" stroke="#8b5cf6" stroke-width="2" class="node pulse-node"/>
+                      <text x="410" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#8b5cf6">Orchestrator</text>
+                      <text x="410" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">plans &amp; routes tool calls</text>
+                      <text x="410" y="124" text-anchor="middle" font-size="10" fill="#64748b">skill catalog • memory</text>
+          
+                      <!-- Right: Fusion CAS RAG -->
+                      <rect x="590" y="60" width="260" height="140" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2" class="node pulse-node"/>
+                      <text x="720" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">Fusion CAS</text>
+                      <text x="720" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">RAG — vector retrieval</text>
+                      <text x="720" y="124" text-anchor="middle" font-size="10" fill="#64748b">embeddings • re-rank</text>
+          
+                      <!-- Bottom: Kubernetes platform -->
+                      <rect x="280" y="240" width="560" height="200" rx="12" fill="#1e1b1b" stroke="#22d3ee" stroke-width="2" class="node"/>
+                      <text x="560" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Kubernetes Platform</text>
+                      <text x="560" y="282" text-anchor="middle" font-size="11" fill="#94a3b8">probes • limits • HPA • OTel traces</text>
+          
+                      <!-- Platform components -->
+                      <rect x="320" y="300" width="160" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" class="node"/>
+                      <text x="400" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">Agent Pod</text>
+                      <text x="400" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">gVisor RuntimeClass</text>
+                      <text x="400" y="352" text-anchor="middle" font-size="10" fill="#64748b">probes + limits</text>
+          
+                      <rect x="520" y="300" width="160" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" class="node"/>
+                      <text x="600" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">MCP Tool Server</text>
+                      <text x="600" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">MCP Python SDK</text>
+                      <text x="600" y="352" text-anchor="middle" font-size="10" fill="#64748b">echo + audit</text>
+          
+                      <rect x="720" y="300" width="100" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" class="node"/>
+                      <text x="770" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">Model</text>
+                      <text x="770" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">Qwen2.5-7B</text>
+                      <text x="770" y="352" text-anchor="middle" font-size="10" fill="#64748b">TGI + local</text>
+          
+                      <!-- Animated data flows -->
+                      <path d="M 130 85 C 180 85 240 95 280 105" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
+                      <path d="M 130 195 C 180 195 240 185 280 175" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
+                      <path d="M 410 130 C 460 130 520 130 590 130" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
+                      <path d="M 410 200 C 410 220 410 230 410 240" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
+                      <path d="M 400 345 C 440 345 500 345 520 345" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
+                      <path d="M 680 345 C 700 345 720 345 720 345" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
+                      <path d="M 600 390 C 500 390 350 390 220 390 C 150 390 130 245 130 245" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="6,4" fill="none" marker-end="url(#arrow-purple)" class="flow-line" stroke-dasharray="40"/>
+                      <path d="M 770 345 C 820 345 880 345 860 195 C 850 185 830 180 820 180" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrow-cyan)" class="flow-line" stroke-dasharray="40"/>
+          
+                      <!-- Flow indicator dots -->
+                      <circle cx="130" cy="85" r="3" fill="#334155">
+                        <animateMotion path="M 130 85 C 180 85 240 95 280 105" dur="2s" repeatCount="indefinite"/>
+                      </circle>
+                      <circle cx="130" cy="195" r="3" fill="#334155">
+                        <animateMotion path="M 130 195 C 180 195 240 185 280 175" dur="2s" repeatCount="indefinite"/>
+                      </circle>
+                      <circle cx="410" cy="130" r="3" fill="#334155">
+                        <animateMotion path="M 410 130 C 460 130 520 130 590 130" dur="2s" repeatCount="indefinite"/>
+                      </circle>
+                      <circle cx="400" cy="345" r="3" fill="#334155">
+                        <animateMotion path="M 400 345 C 440 345 500 345 520 345" dur="2s" repeatCount="indefinite"/>
+                      </circle>
+                      <circle cx="600" cy="390" r="3" fill="#8b5cf6">
+                        <animateMotion path="M 600 390 C 500 390 350 390 220 390 C 150 390 130 245 130 245" dur="3s" repeatCount="indefinite"/>
+                      </circle>
+                    </svg>
         </div>
         <div class="arch-caption">Fusion CAS (RAG) feeds retrieved context to watsonX Orchestrate, which plans and routes tool calls across Slack and Outlook agents. The Kubernetes platform runs the agent pod, MCP tool server, and local model under production primitives (probes, limits, HPA, OTel traces).</div>
       </div>
