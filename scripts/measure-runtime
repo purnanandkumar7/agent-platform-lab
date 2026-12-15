@@ -61,7 +61,7 @@ done
 # Isolation evidence: kernel version visible to the workload.
 for pair in "runc baseline-runc" "gvisor sandbox"; do
   set -- $pair
-  pod_yaml "kernel-$1" "$2" | sed 's/time.sleep(3600)/print(open("\/proc\/version").read())/' | kubectl apply -f - >/dev/null
+  pod_yaml "kernel-$1" "$2" | sed -e "s/time.sleep(3600)/print(open('\/proc\/version').read())/" -e 's/^spec:/spec:\n  restartPolicy: Never/' | kubectl apply -f - >/dev/null
   kubectl -n bench wait --for=jsonpath='{.status.phase}'=Succeeded "pod/kernel-$1" --timeout=120s >/dev/null 2>&1
   k=$(kubectl -n bench logs "kernel-$1" 2>&1 | head -1); kubectl -n bench delete pod "kernel-$1" >/dev/null
   case "$k" in *"Linux version"*) act=measured ;; *) act=failed ;; esac
