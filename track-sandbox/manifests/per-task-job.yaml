@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agent-task-{{TASK_ID}}
+  namespace: sandbox
+spec:
+  ttlSecondsAfterFinished: 300
+  activeDeadlineSeconds: 600
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: agent-task
+        task-id: "{{TASK_ID}}"
+    spec:
+      restartPolicy: Never
+      runtimeClassName: gvisor
+      serviceAccountName: sandbox-agent-sa
+      automountServiceAccountToken: false
+      containers:
+      - name: agent
+        image: agent-platform-lab/agent:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: MODEL_BASE_URL
+          value: "http://mcp-server.sandbox.svc.cluster.local:8000/v1/chat/completions"
+        - name: MODEL_NAME
+          value: "qwen2.5-7b-instruct"
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "256Mi"
+          limits:
+            cpu: "1"
+            memory: "512Mi"
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+          capabilities:
+            drop: ["ALL"]
+      tolerations:
+      - key: "gvisor"
+        operator: "Equal"
+        value: "true"
+        effect: "NoSchedule"

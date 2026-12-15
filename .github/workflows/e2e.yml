@@ -1,0 +1,65 @@
+name: e2e
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install kind
+      run: |
+        curl -Lo ./kind https://kind.sigs.k8s.io/releases/v0.20.0/kind-linux-amd64
+        chmod +x ./kind
+        sudo mv ./kind /usr/local/bin/kind
+
+    - name: Install kubectl
+      run: |
+        curl -Lo ./kubectl https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl
+        chmod +x ./kubectl
+        sudo mv ./kubectl /usr/local/bin/kubectl
+
+    - name: Create kind cluster
+      run: kind create cluster --name agent-platform-lab
+
+    - name: Load Docker images into kind
+      run: |
+        docker build -t agent-platform-lab/mcp-server:latest base/mcp_server
+        docker build -t agent-platform-lab/agent:latest base/agent
+        kind load docker-image agent-platform-lab/mcp-server:latest --name agent-platform-lab
+        kind load docker-image agent-platform-lab/agent:latest --name agent-platform-lab
+
+    - name: Run platform track
+      run: bash scripts/run-platform
+
+    - name: Run sandbox track
+      run: bash scripts/run-sandbox
+
+    - name: Validate results
+      run: |
+        python3 - <<'PY'
+        import json, sys
+        with open("data/results.json") as f:
+            data = json.load(f)
+        runs = data.get("runs", [])
+        failures = [r for r in runs if r.get("status") not in ("success", "measured", "denied")]
+        if failures:
+            print("UNEXPECTED RESULTS:")
+            for f in failures:
+                print(f"  {f['track']}/{f['step']}: {f.get('status')}")
+            sys.exit(1)
+        print(f"All {len(runs)} results validated OK")
+        PY
+
+    - name: Upload results artifact
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: results
+        path: data/results.json

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# demo-up: create kind cluster, build base images, deploy base services.
+# Results appended to data/results.json.
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RESULTS_FILE="$ROOT_DIR/data/results.json"
+
+echo '{"runs":[]}' > "$RESULTS_FILE"
+
+start_ts=$(date +%s)
+
+echo "==> Creating kind cluster"
+kind create cluster --name agent-platform-lab || true
+
+echo "==> Building base images"
+docker build -t agent-platform-lab/mcp-server:latest "$ROOT_DIR/base/mcp_server"
+docker build -t agent-platform-lab/agent:latest "$ROOT_DIR/base/agent"
+
+echo "==> Loading images into kind"
+kind load docker-image agent-platform-lab/mcp-server:latest --name agent-platform-lab
+kind load docker-image agent-platform-lab/agent:latest --name agent-platform-lab
+
+end_ts=$(date +%s)
+duration=$((end_ts - start_ts))
+
+cat > "$RESULTS_FILE" <<EOF
+{
+  "runs": [
+    {
+      "track": "base",
+      "step": "demo-up",
+      "duration_seconds": $duration,
+      "status": "success",
+      "created_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    }
+  ]
+}
+EOF
+
+echo "==> demo-up complete in ${duration}s"

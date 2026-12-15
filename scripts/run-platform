@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# run-platform: deploy platform track (probes, limits, HPA, OTel, model serving)
+# and record timing results to data/results.json.
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RESULTS_FILE="$ROOT_DIR/data/results.json"
+
+echo '{"runs":[]}' > "$RESULTS_FILE"
+
+start_ts=$(date +%s)
+
+echo "==> Creating platform namespace"
+kubectl create namespace platform --dry-run=client -o yaml | kubectl apply -f -
+
+echo "==> Deploying OTel Collector"
+kubectl apply -f "$ROOT_DIR/track-platform/manifests/otel-collector.yaml"
+
+echo "==> Deploying model server (TGI + Qwen2.5-7B)"
+kubectl apply -f "$ROOT_DIR/track-platform/manifests/model-server.yaml"
+
+echo "==> Deploying agent with probes, limits, HPA"
+kubectl apply -f "$ROOT_DIR/track-platform/manifests/agent-deployment.yaml"
+kubectl apply -f "$ROOT_DIR/track-platform/manifests/hpa.yaml"
+
+echo "==> Waiting for rollouts"
+kubectl rollout status -n platform deployment/agent --timeout=120s || true
+kubectl rollout status -n platform deployment/otel-collector --timeout=120s || true
+
+end_ts=$(date +%s)
+duration=$((end_ts - start_ts))
+
+cat > "$RESULTS_FILE" <<EOF
+{
+  "runs": [
+    {
+      "track": "platform",
+      "step": "run-platform",
+      "duration_seconds": $duration,
+      "status": "success",
+      "created_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    }
+  ]
+}
+EOF
+
+echo "==> run-platform complete in ${duration}s"

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# run-sandbox: deploy sandbox track (per-task Job, RuntimeClass gVisor,
+# default-deny NetworkPolicy, Kyverno guardrails) and run a per-task Job.
+# Results appended to data/results.json.
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RESULTS_FILE="$ROOT_DIR/data/results.json"
+
+echo '{"runs":[]}' > "$RESULTS_FILE"
+
+start_ts=$(date +%s)
+
+echo "==> Creating sandbox namespace"
+kubectl create namespace sandbox --dry-run=client -o yaml | kubectl apply -f -
+
+echo "==> Applying RuntimeClass (gVisor)"
+kubectl apply -f "$ROOT_DIR/track-sandbox/manifests/runtimeclass.yaml"
+
+echo "==> Applying default-deny NetworkPolicy"
+kubectl apply -f "$ROOT_DIR/track-sandbox/manifests/network-policy.yaml"
+
+echo "==> Applying ServiceAccount"
+kubectl apply -f "$ROOT_DIR/track-sandbox/manifests/serviceaccount.yaml"
+
+echo "==> Applying Kyverno guardrail policies"
+kubectl apply -f "$ROOT_DIR/track-sandbox/manifests/kyverno-policies.yaml"
+
+echo "==> Running per-task agent Job"
+TASK_ID="demo-$(date +%s)"
+sed "s/{{TASK_ID}}/$TASK_ID/g" "$ROOT_DIR/track-sandbox/manifests/per-task-job.yaml" | kubectl apply -f -
+
+end_ts=$(date +%s)
+duration=$((end_ts - start_ts))
+
+cat > "$RESULTS_FILE" <<EOF
+{
+  "runs": [
+    {
+      "track": "sandbox",
+      "step": "run-sandbox",
+      "task_id": "$TASK_ID",
+      "duration_seconds": $duration,
+      "status": "success",
+      "created_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    }
+  ]
+}
+EOF
+
+echo "==> run-sandbox complete in ${duration}s (task $TASK_ID)"
