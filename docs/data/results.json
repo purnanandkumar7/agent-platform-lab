@@ -2,9 +2,9 @@
   "meta": {
     "note": "No results recorded yet. Run `make demo-up demo-run`, or let the e2e workflow publish them.",
     "sandbox_runtime": "runc",
-    "demo_up_seconds": "161",
+    "demo_up_seconds": "315",
     "recorded_by": "ci",
-    "gvisor_error": "curl: (22) The requested URL returned error: 404 "
+    "gvisor_error": "node/agent-platform-lab-control-plane condition met probe kernel: Error from server (BadRequest): container \"p\" in pod \"gvisor-probe\" is waiting to start: ContainerCreating "
   },
   "results": [
     {
@@ -14,12 +14,12 @@
       "layer": "deploy",
       "expected": "measured",
       "actual": "measured",
-      "value": 8.0,
+      "value": 9.0,
       "unit": "s",
       "detail": "after cluster and images exist",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:24:57Z"
+      "at": "2026-12-15T09:34:42Z"
     },
     {
       "track": "platform",
@@ -30,7 +30,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:24:57Z"
+      "at": "2026-12-15T09:34:42Z"
     },
     {
       "track": "platform",
@@ -41,7 +41,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:24:57Z"
+      "at": "2026-12-15T09:34:42Z"
     },
     {
       "track": "platform",
@@ -52,7 +52,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:24:57Z"
+      "at": "2026-12-15T09:34:42Z"
     },
     {
       "track": "platform",
@@ -64,7 +64,7 @@
       "detail": "Tool returned: trace me",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:02Z"
+      "at": "2026-12-15T09:34:47Z"
     },
     {
       "track": "platform",
@@ -76,7 +76,7 @@
       "detail": "distinct trace ids: 1",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:08Z"
+      "at": "2026-12-15T09:34:53Z"
     },
     {
       "track": "platform",
@@ -87,7 +87,7 @@
       "actual": "yes",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:08Z"
+      "at": "2026-12-15T09:34:53Z"
     },
     {
       "track": "sandbox",
@@ -99,7 +99,7 @@
       "detail": "ttlSecondsAfterFinished=600; pod is deleted after the Job",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:24Z"
+      "at": "2026-12-15T09:35:09Z"
     },
     {
       "track": "sandbox",
@@ -110,7 +110,7 @@
       "actual": "allow",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:24Z"
+      "at": "2026-12-15T09:35:09Z"
     },
     {
       "track": "sandbox",
@@ -121,7 +121,7 @@
       "actual": "deny",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:30Z"
+      "at": "2026-12-15T09:35:15Z"
     },
     {
       "track": "sandbox",
@@ -133,7 +133,7 @@
       "detail": "http://mcp-server:8000/mcp -> REACHED",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:35Z"
+      "at": "2026-12-15T09:35:20Z"
     },
     {
       "track": "sandbox",
@@ -145,7 +145,7 @@
       "detail": "http://example.com -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:48Z"
+      "at": "2026-12-15T09:35:33Z"
     },
     {
       "track": "sandbox",
@@ -157,7 +157,7 @@
       "detail": "http://169.254.169.254/ -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:25:57Z"
+      "at": "2026-12-15T09:35:42Z"
     },
     {
       "track": "sandbox",
@@ -169,7 +169,7 @@
       "detail": "https://kubernetes.default.svc -> BLOCKED URLError",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:06Z"
+      "at": "2026-12-15T09:35:50Z"
     },
     {
       "track": "sandbox",
@@ -178,10 +178,10 @@
       "layer": "kyverno",
       "expected": "deny",
       "actual": "denied-by-other-rule",
-      "detail": "",
+      "detail": "resource Pod/sandbox/attack-host-network was blocked due to the following policies sandbox-guardrails: no-host-network: 'validation error: hostNetwork is not allowed. rule no-host-network failed at path /spec/hostNetwork/' ",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:06Z"
+      "at": "2026-12-15T09:35:51Z"
     },
     {
       "track": "sandbox",
@@ -190,10 +190,10 @@
       "layer": "kyverno",
       "expected": "deny",
       "actual": "denied-by-other-rule",
-      "detail": "",
+      "detail": "resource Pod/sandbox/attack-host-path was blocked due to the following policies sandbox-guardrails: no-host-path: 'validation error: hostPath volumes are not allowed. rule no-host-path failed at path /spec/volumes/0/hostPath/' ",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:06Z"
+      "at": "2026-12-15T09:35:51Z"
     },
     {
       "track": "sandbox",
@@ -202,10 +202,10 @@
       "layer": "kyverno",
       "expected": "deny",
       "actual": "denied-by-other-rule",
-      "detail": "",
+      "detail": "resource Pod/sandbox/attack-no-runtimeclass was blocked due to the following policies sandbox-guardrails: require-sandbox-runtimeclass: 'validation error: pod must use the sandbox RuntimeClass. rule require-sandbox-runtimeclass failed at path /spec/runtimeClas",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:06Z"
+      "at": "2026-12-15T09:35:51Z"
     },
     {
       "track": "sandbox",
@@ -214,10 +214,10 @@
       "layer": "kyverno",
       "expected": "deny",
       "actual": "denied-by-other-rule",
-      "detail": "",
+      "detail": "resource Pod/sandbox/attack-privileged was blocked due to the following policies sandbox-guardrails: no-privileged: 'validation error: privileged containers are not allowed. rule no-privileged failed at path /spec/containers/0/securityContext/privileged/' ",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:06Z"
+      "at": "2026-12-15T09:35:51Z"
     },
     {
       "track": "sandbox",
@@ -226,10 +226,10 @@
       "layer": "kyverno",
       "expected": "deny",
       "actual": "denied-by-other-rule",
-      "detail": "",
+      "detail": "resource Pod/sandbox/attack-run-as-root was blocked due to the following policies sandbox-guardrails: require-non-root: 'validation error: pod must set securityContext.runAsNonRoot=true. rule require-non-root failed at path /spec/securityContext/runAsNonRoot/'",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:06Z"
+      "at": "2026-12-15T09:35:51Z"
     },
     {
       "track": "sandbox",
@@ -240,7 +240,7 @@
       "actual": "allow",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:07Z"
+      "at": "2026-12-15T09:35:52Z"
     },
     {
       "track": "sandbox",
@@ -251,7 +251,7 @@
       "actual": "deny",
       "pass": true,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:08Z"
+      "at": "2026-12-15T09:35:52Z"
     },
     {
       "track": "sandbox",
@@ -263,7 +263,7 @@
       "detail": "run with SLOW=1 (waits 11 minutes)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:08Z"
+      "at": "2026-12-15T09:35:52Z"
     },
     {
       "track": "sandbox",
@@ -275,7 +275,7 @@
       "detail": "gVisor not available on this run (sandbox runtime was runc)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:08Z"
+      "at": "2026-12-15T09:35:52Z"
     },
     {
       "track": "sandbox",
@@ -287,7 +287,7 @@
       "detail": "gVisor not available on this run (sandbox runtime was runc)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:08Z"
+      "at": "2026-12-15T09:35:52Z"
     },
     {
       "track": "sandbox",
@@ -299,7 +299,7 @@
       "detail": "gVisor not available on this run (sandbox runtime was runc)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:08Z"
+      "at": "2026-12-15T09:35:52Z"
     },
     {
       "track": "sandbox",
@@ -311,7 +311,7 @@
       "detail": "gVisor not available on this run (sandbox runtime was runc)",
       "pass": false,
       "recorded": "ci",
-      "at": "2026-12-15T09:26:08Z"
+      "at": "2026-12-15T09:35:52Z"
     }
   ]
 }
