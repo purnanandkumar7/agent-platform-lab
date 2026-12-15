@@ -1,6 +1,5 @@
 {
   "meta": {
-    "note": "No results recorded yet. Run `make demo-up demo-run`, or let the e2e workflow publish them.",
     "sandbox_runtime": "runc",
     "demo_up_seconds": "319",
     "recorded_by": "ci",

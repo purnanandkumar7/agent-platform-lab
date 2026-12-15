@@ -32,7 +32,7 @@ if [ "${GVISOR:-0}" = "1" ]; then
   if bash "$ROOT/scripts/install-gvisor" >/tmp/gvisor-install.log 2>&1; then
     RUNTIME_HANDLER=runsc
   else
-    ERR=$(tail -4 /tmp/gvisor-install.log | tr '\n' ' ' | cut -c1-300)
+    ERR=$(tail -12 /tmp/gvisor-install.log | tr '\n' ' ' | cut -c1-1200)
     echo "gVisor install failed, falling back to runc: $ERR"
     $REC meta "gvisor_error=$ERR"
     echo "::warning title=gVisor::install failed, runtime is runc: ${ERR:0:200}"
