@@ -4,18 +4,15 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 case "$(uname -m)" in x86_64) ARCH=x86_64 ;; arm64|aarch64) ARCH=aarch64 ;; esac
-BASE="https://storage.googleapis.com/gvisor/releases/release/latest/$ARCH"
+# Pinned: the kind node's containerd (1.7.x) cannot start newer shims ("unsupported shim version (3)").
+REL="${GVISOR_RELEASE:-20241217.0}"
+BASE="https://storage.googleapis.com/gvisor/releases/release/$REL/$ARCH"
 TMP=$(mktemp -d)
-# The release bucket ships a tarball; runsc and the containerd shim are static binaries at its top level.
-curl -fsSL -o "$TMP/gvisor.tar.bz2" "$BASE/gvisor.tar.bz2"
-tar -xjf "$TMP/gvisor.tar.bz2" -C "$TMP"
+for f in runsc containerd-shim-runsc-v1; do curl -fsSL -o "$TMP/$f" "$BASE/$f"; chmod +x "$TMP/$f"; done
 
 for node in $(kind get nodes --name "$CLUSTER"); do
   docker cp "$TMP/runsc" "$node:/usr/local/bin/runsc"
   docker cp "$TMP/containerd-shim-runsc-v1" "$node:/usr/local/bin/containerd-shim-runsc-v1"
-  # runsc refuses to start sandboxes without its sidecar binaries in gvisor-bin/ next to it.
-  docker exec "$node" rm -rf /usr/local/bin/gvisor-bin
-  docker cp "$TMP/gvisor-bin" "$node:/usr/local/bin/gvisor-bin"
   # containerd 2.x (newer kind node images) renamed the CRI plugin; pick the section that matches this node.
   docker exec "$node" bash -c 'grep -q "runtimes.runsc" /etc/containerd/config.toml || {
     if grep -q "io.containerd.cri.v1.runtime" /etc/containerd/config.toml || containerd --version | grep -q " v2\."; then
