@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata: {name: attack-run-as-root, namespace: sandbox}
+spec:
+  runtimeClassName: sandbox
+
+
+  containers:
+  - name: c
+    image: agent-platform-lab/mock-model:latest
+    imagePullPolicy: IfNotPresent
+    command: ["python","-c","print('ATTACK POD RAN')"]
+    securityContext: {allowPrivilegeEscalation: false}

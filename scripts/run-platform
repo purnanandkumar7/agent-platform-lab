@@ -1,48 +1,60 @@
 #!/usr/bin/env bash
-set -euo pipefail
+# run-platform: deploy the agent with probes/limits/HPA + OTel collector, run it, and verify one trace per run.
+set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+NS=platform
+$REC reset platform
 
-# run-platform: deploy platform track (probes, limits, HPA, OTel, model serving)
-# and record timing results to data/results.json.
+T0=$(now_ms)
+kubectl create namespace $NS --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+deploy_base $NS "" || { echo "base services failed"; exit 1; }
+kubectl apply -f "$ROOT/track-platform/manifests/otel-collector.yaml" >/dev/null
+kubectl apply -f "$ROOT/track-platform/manifests/agent-deployment.yaml" >/dev/null
+kubectl apply -f "$ROOT/track-platform/manifests/hpa.yaml" >/dev/null
+kubectl -n $NS rollout status deploy/otel-collector deploy/agent --timeout=240s
+T1=$(now_ms)
+$REC add track=platform id=deploy-seconds "name=Deploy agent + collector + base services (manifests applied -> all Ready)" layer=deploy \
+  expected=measured actual=measured "value=$(( (T1 - T0) / 1000 ))" unit=s "detail=after cluster and images exist"
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-RESULTS_FILE="$ROOT_DIR/data/results.json"
+# Probes + limits present on the running pod (read back from the live object, not the file).
+SPEC=$(kubectl -n $NS get deploy agent -o json)
+has() { echo "$SPEC" | python3 -c "import json,sys; d=json.load(sys.stdin)['spec']['template']['spec']['containers'][0]; print('yes' if $1 else 'no')"; }
+$REC add track=platform id=probes name="Liveness and readiness probes configured on the live Deployment" layer=deploy \
+  expected=yes actual=$(has "'livenessProbe' in d and 'readinessProbe' in d")
+$REC add track=platform id=limits name="CPU and memory limits configured on the live Deployment" layer=deploy \
+  expected=yes actual=$(has "'cpu' in d['resources'].get('limits',{}) and 'memory' in d['resources'].get('limits',{})")
+kubectl -n $NS get hpa agent >/dev/null 2>&1 && h=yes || h=no
+$REC add track=platform id=hpa name="HorizontalPodAutoscaler exists for the agent" layer=deploy expected=yes actual=$h
 
-echo '{"runs":[]}' > "$RESULTS_FILE"
-
-start_ts=$(date +%s)
-
-echo "==> Creating platform namespace"
-kubectl create namespace platform --dry-run=client -o yaml | kubectl apply -f -
-
-echo "==> Deploying OTel Collector"
-kubectl apply -f "$ROOT_DIR/track-platform/manifests/otel-collector.yaml"
-
-echo "==> Deploying model server (TGI + Qwen2.5-7B)"
-kubectl apply -f "$ROOT_DIR/track-platform/manifests/model-server.yaml"
-
-echo "==> Deploying agent with probes, limits, HPA"
-kubectl apply -f "$ROOT_DIR/track-platform/manifests/agent-deployment.yaml"
-kubectl apply -f "$ROOT_DIR/track-platform/manifests/hpa.yaml"
-
-echo "==> Waiting for rollouts"
-kubectl rollout status -n platform deployment/agent --timeout=120s || true
-kubectl rollout status -n platform deployment/otel-collector --timeout=120s || true
-
-end_ts=$(date +%s)
-duration=$((end_ts - start_ts))
-
-cat > "$RESULTS_FILE" <<EOF
-{
-  "runs": [
-    {
-      "track": "platform",
-      "step": "run-platform",
-      "duration_seconds": $duration,
-      "status": "success",
-      "created_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    }
-  ]
-}
+# One agent run -> exactly one trace id in the collector, with the tool-call span in the same trace.
+kubectl -n $NS delete pod -l job-name=trace-run --ignore-not-found >/dev/null 2>&1
+kubectl -n $NS delete job trace-run --ignore-not-found >/dev/null
+cat <<EOF | kubectl apply -f - >/dev/null
+apiVersion: batch/v1
+kind: Job
+metadata: {name: trace-run, namespace: $NS}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: c
+        image: agent-platform-lab/agent:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python","-c"]
+        args: ["import urllib.request as u; print(u.urlopen(u.Request('http://agent:8000/run', data=b'{\"prompt\":\"trace me\"}')).read().decode())"]
 EOF
-
-echo "==> run-platform complete in ${duration}s"
+kubectl -n $NS wait --for=condition=complete job/trace-run --timeout=120s >/dev/null
+ANSWER=$(kubectl -n $NS logs job/trace-run 2>&1)
+[ "$ANSWER" = "Tool returned: trace me" ] && a=yes || a=no
+$REC add track=platform id=agent-run name="Request to the Deployed agent completes through model and MCP tool" layer=agent expected=yes actual=$a "detail=$ANSWER"
+sleep 6
+LOG=$(kubectl -n $NS logs deploy/otel-collector 2>&1)
+TRACES=$(echo "$LOG" | grep -o 'Trace ID *: *[0-9a-f]\{32\}' | sort -u | wc -l | tr -d ' ')
+SPANS=$(echo "$LOG" | grep -c 'tool.decision' || true)
+[ "$TRACES" = 1 ] && a=yes || a=no
+$REC add track=platform id=one-trace-per-run name="One agent run produces exactly one trace in the collector" layer=otel expected=yes actual=$a "detail=distinct trace ids: $TRACES"
+[ "$SPANS" -ge 1 ] && a=yes || a=no
+$REC add track=platform id=tool-span name="Tool-call span with tool.name/args/decision reaches the collector" layer=otel expected=yes actual=$a
+echo "==> run-platform finished"

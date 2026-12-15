@@ -1,0 +1,47 @@
+# Admission guardrails. Scoped to the sandbox namespace only (never kube-system).
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata: {name: sandbox-guardrails}
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+  - name: no-privileged
+    match: {any: [{resources: {kinds: [Pod], namespaces: [sandbox]}}]}
+    validate:
+      message: "privileged containers are not allowed"
+      pattern:
+        spec:
+          containers:
+          - =(securityContext):
+              =(privileged): "false"
+  - name: require-non-root
+    match: {any: [{resources: {kinds: [Pod], namespaces: [sandbox]}}]}
+    validate:
+      message: "pod must set securityContext.runAsNonRoot=true"
+      pattern:
+        spec:
+          securityContext:
+            runAsNonRoot: true
+  - name: no-host-network
+    match: {any: [{resources: {kinds: [Pod], namespaces: [sandbox]}}]}
+    validate:
+      message: "hostNetwork is not allowed"
+      pattern:
+        spec:
+          =(hostNetwork): "false"
+  - name: no-host-path
+    match: {any: [{resources: {kinds: [Pod], namespaces: [sandbox]}}]}
+    validate:
+      message: "hostPath volumes are not allowed"
+      pattern:
+        spec:
+          =(volumes):
+          - X(hostPath): "null"
+  - name: require-sandbox-runtimeclass
+    match: {any: [{resources: {kinds: [Pod], namespaces: [sandbox]}}]}
+    validate:
+      message: "pod must use the sandbox RuntimeClass"
+      pattern:
+        spec:
+          runtimeClassName: "sandbox | gvisor"

@@ -1,81 +1,34 @@
-"""MCP tool server built on the official MCP Python SDK.
+"""MCP tool server built on the official MCP Python SDK (FastMCP, streamable HTTP).
 
-Exposes a single deterministic tool (`echo`) that the LangGraph agent can call.
-Each invocation records the tool name, arguments and decision for auditability.
+Exposes one deterministic tool, `echo`. Every call is logged with tool name and
+arguments so the server side of the audit trail exists independently of the agent.
 """
 
 from __future__ import annotations
 
-import asyncio
+import json
 import os
 import sys
-from typing import Any
 
-from mcp.server import Server
-from mcp.server.stdio import stdio_server
-from mcp.types import (
-    CallToolRequest,
-    CallToolResult,
-    ListToolsRequest,
-    ListToolsResult,
-    Tool,
-    TextContent,
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP(
+    "agent-platform-mcp",
+    host=os.getenv("MCP_HOST", "0.0.0.0"),
+    port=int(os.getenv("MCP_PORT", "8000")),
 )
 
-server = Server("agent-platform-mcp")
 
-
-@server.list_tools()
-async def list_tools() -> ListToolsResult:
-    return ListToolsResult(
-        tools=[
-            Tool(
-                name="echo",
-                description="Echo back the given text. Safe demo tool used by the LangGraph agent.",
-                inputSchema={
-                    "type": "object",
-                    "properties": {
-                        "text": {"type": "string", "description": "Text to echo back"},
-                    },
-                    "required": ["text"],
-                },
-            )
-        ]
-    )
-
-
-@server.call_tool()
-async def call_tool(request: CallToolRequest) -> CallToolResult:
-    name = request.name
-    arguments = request.arguments or {}
-
-    # Auditability: every tool call logs name, arguments and the decision.
+@mcp.tool()
+def echo(text: str) -> str:
+    """Echo back the given text."""
     print(
-        f"[audit] tool={name} args={arguments} decision=allowed",
+        "[mcp-audit] " + json.dumps({"tool": "echo", "args": {"text": text}}),
         file=sys.stderr,
         flush=True,
     )
-
-    if name != "echo":
-        return CallToolResult(
-            content=[TextContent(type="text", text=f"unknown tool: {name}")],
-            isError=True,
-        )
-
-    text = arguments.get("text", "")
-    return CallToolResult(
-        content=[TextContent(type="text", text=text)]
-    )
-
-
-async def main() -> None:
-    async with stdio_server() as (read_stream, write_stream):
-        await server.run(
-            read_stream,
-            write_stream,
-            server.create_initialization_options(),
-        )
+    return text
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    mcp.run(transport="streamable-http")

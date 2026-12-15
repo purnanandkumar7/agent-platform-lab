@@ -4,22 +4,11 @@ metadata:
   name: agent
   namespace: platform
 spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: agent
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: agent}
   minReplicas: 1
   maxReplicas: 5
   metrics:
   - type: Resource
     resource:
       name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 60
-  - type: Resource
-    resource:
-      name: memory
-      target:
-        type: Utilization
-        averageUtilization: 70
+      target: {type: Utilization, averageUtilization: 60}

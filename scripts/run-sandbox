@@ -1,52 +1,85 @@
 #!/usr/bin/env bash
-set -euo pipefail
+# run-sandbox: exercise every isolation layer and record what stopped (or didn't stop) each attempt.
+set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+NS=sandbox
+$REC reset sandbox
 
-# run-sandbox: deploy sandbox track (per-task Job, RuntimeClass gVisor,
-# default-deny NetworkPolicy, Kyverno guardrails) and run a per-task Job.
-# Results appended to data/results.json.
+kubectl apply -f "$ROOT/track-sandbox/manifests/namespace-and-egress.yaml" >/dev/null
+kubectl apply -f "$ROOT/track-sandbox/manifests/kyverno-guardrails.yaml" >/dev/null
+kubectl wait --for=condition=Ready clusterpolicy/sandbox-guardrails --timeout=120s >/dev/null || true
+sleep 5
+deploy_base $NS sandbox || { echo "base services failed"; exit 1; }
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-RESULTS_FILE="$ROOT_DIR/data/results.json"
+RUNTIME=$(kubectl get runtimeclass sandbox -o jsonpath='{.handler}')
+echo "==> sandbox runtime handler: $RUNTIME"
 
-echo '{"runs":[]}' > "$RESULTS_FILE"
+# 1. Per-task pod: a Job runs the agent end to end (agent -> model -> MCP -> tool), pod is TTL-deleted.
+echo "==> [1] per-task Job"
+OUT=$(run_job $NS task-ok 'import asyncio, agent; print("ANSWER:", asyncio.run(agent.run_agent("hello sandbox")))' "")
+echo "$OUT" | tail -3
+if echo "$OUT" | grep -q 'ANSWER: Tool returned: hello sandbox'; then A=allow; else A=error; fi
+$REC add track=sandbox id=per-task-job name="Per-task Job runs agent -> model -> MCP tool" layer=job expected=allow actual=$A \
+  "detail=ttlSecondsAfterFinished=600; pod is deleted after the Job"
 
-start_ts=$(date +%s)
+# 2. Audit: allow-listed vs non-allow-listed tool call, read back from the span attributes.
+echo "==> [2] audit spans"
+echo "$OUT" | grep -q '"tool.decision": "allow"' && A=allow || A=missing
+$REC add track=sandbox id=audit-allow name="Span records tool.name, tool.args, tool.decision=allow" layer=audit expected=allow actual=$A
+OUT=$(run_job $NS task-deny 'import asyncio, agent; print("ANSWER:", asyncio.run(agent.run_agent("x")))' "- {name: ALLOWED_TOOLS, value: \"none\"}")
+echo "$OUT" | grep -q '"tool.decision": "deny"' && A=deny || A=missing
+$REC add track=sandbox id=audit-deny name="Tool not on allow-list is denied and the denial is in the span" layer=audit expected=deny actual=$A
 
-echo "==> Creating sandbox namespace"
-kubectl create namespace sandbox --dry-run=client -o yaml | kubectl apply -f -
-
-echo "==> Applying RuntimeClass (gVisor)"
-kubectl apply -f "$ROOT_DIR/track-sandbox/manifests/runtimeclass.yaml"
-
-echo "==> Applying default-deny NetworkPolicy"
-kubectl apply -f "$ROOT_DIR/track-sandbox/manifests/network-policy.yaml"
-
-echo "==> Applying ServiceAccount"
-kubectl apply -f "$ROOT_DIR/track-sandbox/manifests/serviceaccount.yaml"
-
-echo "==> Applying Kyverno guardrail policies"
-kubectl apply -f "$ROOT_DIR/track-sandbox/manifests/kyverno-policies.yaml"
-
-echo "==> Running per-task agent Job"
-TASK_ID="demo-$(date +%s)"
-sed "s/{{TASK_ID}}/$TASK_ID/g" "$ROOT_DIR/track-sandbox/manifests/per-task-job.yaml" | kubectl apply -f -
-
-end_ts=$(date +%s)
-duration=$((end_ts - start_ts))
-
-cat > "$RESULTS_FILE" <<EOF
-{
-  "runs": [
-    {
-      "track": "sandbox",
-      "step": "run-sandbox",
-      "task_id": "$TASK_ID",
-      "duration_seconds": $duration,
-      "status": "success",
-      "created_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    }
-  ]
+# 3. Egress allow-list (NetworkPolicy, enforced by Calico).
+echo "==> [3] egress"
+probe() { # id name url expected
+  local out; out=$(run_job $NS "egress-$1" "$PROBE_PY" "- {name: URL, value: \"$3\"}" | tail -1)
+  local a=allow; echo "$out" | grep -q BLOCKED && a=deny
+  $REC add track=sandbox id="egress-$1" name="$2" layer=networkpolicy expected=$4 actual=$a "detail=$3 -> $out"
 }
-EOF
+probe mcp      "Egress to allow-listed MCP server"      "http://mcp-server:8000/mcp"       allow
+probe internet "Egress to arbitrary internet host"      "http://example.com"               deny
+probe metadata "Egress to cloud metadata address"       "http://169.254.169.254/"          deny
+probe apiserver "Egress to Kubernetes API server"       "https://kubernetes.default.svc"   deny
 
-echo "==> run-sandbox complete in ${duration}s (task $TASK_ID)"
+# 4. Admission guardrails: each manifest violates exactly one rule.
+echo "==> [4] admission"
+for f in "$ROOT"/track-sandbox/tests/*.yaml; do
+  id=$(basename "$f" .yaml)
+  msg=$(kubectl create -f "$f" 2>&1); rc=$?
+  if [ $rc -ne 0 ] && echo "$msg" | grep -qiE 'admission webhook|denied|blocked'; then a=deny; else a=admit; kubectl delete -f "$f" --ignore-not-found >/dev/null 2>&1; fi
+  $REC add track=sandbox id="admission-$id" name="Pod violating '$id' is rejected at admission" layer=kyverno expected=deny actual=$a "detail=$(echo "$msg" | head -c 220 | tr '\n' ' ')"
+done
+
+# 5. Short-lived, audience-bound service-account token (TokenRequest; API minimum lifetime is 10 minutes).
+echo "==> [5] tokens"
+TOKEN=$(kubectl -n $NS create token sandbox-agent-sa --audience agent-platform-lab --duration 10m)
+review() { # audience
+  kubectl create -o jsonpath='{.status.authenticated}' -f - <<EOF 2>/dev/null
+apiVersion: authentication.k8s.io/v1
+kind: TokenReview
+spec: {token: "$TOKEN", audiences: ["$1"]}
+EOF
+}
+[ "$(review agent-platform-lab)" = true ] && a=allow || a=deny
+$REC add track=sandbox id=token-valid name="Token accepted for its own audience" layer=credentials expected=allow actual=$a
+[ "$(review some-other-service)" = true ] && a=allow || a=deny
+$REC add track=sandbox id=token-wrong-audience name="Same token rejected for a different audience" layer=credentials expected=deny actual=$a
+if [ "${SLOW:-0}" = 1 ]; then
+  echo "waiting 11 minutes for the token to expire..."; sleep 660
+  [ "$(review agent-platform-lab)" = true ] && a=allow || a=deny
+  $REC add track=sandbox id=token-expired name="Token rejected after expirationSeconds (10 min)" layer=credentials expected=deny actual=$a
+else
+  $REC add track=sandbox id=token-expired name="Token rejected after expiry (10 min minimum)" layer=credentials expected=deny actual=skipped "detail=run with SLOW=1 (waits 11 minutes)"
+fi
+
+# 6. Runtime isolation + cost: runc baseline vs gVisor, measured on this node.
+echo "==> [6] runtime overhead"
+if [ "$RUNTIME" = runsc ]; then
+  bash "$ROOT/scripts/measure-runtime" || echo "measurement failed"
+else
+  for id in startup-ms-runc startup-ms-gvisor memory-mb-runc memory-mb-gvisor; do
+    $REC add track=sandbox id="$id" name="$id" layer=runtime expected=measured actual=skipped "detail=gVisor not available on this run (sandbox runtime was $RUNTIME)"
+  done
+fi
+echo "==> run-sandbox finished"

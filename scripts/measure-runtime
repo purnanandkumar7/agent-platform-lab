@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# measure-runtime: pod start time and memory with runc vs gVisor on the same node.
+# Start time = pod creation -> Ready, median of N. Memory = growth of the kind node container
+# (docker stats) per idle pod, N pods at once. Indicative, same-host comparison, not a benchmark suite.
+set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+N=${N:-5}
+NODE=$(kind get nodes --name "$CLUSTER" | head -1)
+
+kubectl create namespace bench --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+cat <<EOF | kubectl apply -f - >/dev/null
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata: {name: baseline-runc}
+handler: runc
+EOF
+
+pod_yaml() { # name runtimeclass
+cat <<EOF
+apiVersion: v1
+kind: Pod
+metadata: {name: $1, namespace: bench, labels: {bench: "true"}}
+spec:
+  runtimeClassName: $2
+  automountServiceAccountToken: false
+  securityContext: {runAsNonRoot: true, runAsUser: 10001}
+  containers:
+  - name: c
+    image: agent-platform-lab/mock-model:latest
+    imagePullPolicy: IfNotPresent
+    command: ["python","-c","import time; time.sleep(3600)"]
+    securityContext: {allowPrivilegeEscalation: false}
+EOF
+}
+
+mem_mb() { docker stats --no-stream --format '{{.MemUsage}}' "$NODE" | awk '{v=$1; if (v ~ /GiB/) {sub("GiB","",v); print v*1024} else {sub("MiB","",v); print v}}'; }
+
+median() { sort -n | awk '{a[NR]=$1} END {print (NR%2)? a[(NR+1)/2] : (a[NR/2]+a[NR/2+1])/2}'; }
+
+for pair in "runc baseline-runc" "gvisor sandbox"; do
+  set -- $pair; label=$1; rc=$2
+  times=""
+  for i in $(seq 1 $N); do
+    t0=$(now_ms); pod_yaml "bench-$label-$i" "$rc" | kubectl apply -f - >/dev/null
+    kubectl -n bench wait --for=condition=Ready "pod/bench-$label-$i" --timeout=120s >/dev/null
+    t1=$(now_ms); times="$times $((t1 - t0))"
+    kubectl -n bench delete pod "bench-$label-$i" --wait=true >/dev/null
+  done
+  ms=$(echo $times | tr ' ' '\n' | median)
+  $REC add track=sandbox id="startup-ms-$label" "name=Pod start to Ready ($label), median of $N" layer=runtime expected=measured actual=measured "value=$ms" unit=ms "detail=samples: $times"
+
+  sleep 5; m0=$(mem_mb)
+  for i in $(seq 1 $N); do pod_yaml "mem-$label-$i" "$rc" | kubectl apply -f - >/dev/null; done
+  kubectl -n bench wait --for=condition=Ready pod -l bench=true --timeout=180s >/dev/null
+  sleep 15; m1=$(mem_mb)
+  per=$(python3 -c "print(round(($m1 - $m0) / $N, 1))")
+  $REC add track=sandbox id="memory-mb-$label" "name=Node memory growth per idle pod ($label)" layer=runtime expected=measured actual=measured "value=$per" unit=MB "detail=node $m0 -> $m1 MB across $N pods"
+  kubectl -n bench delete pod -l bench=true --wait=true >/dev/null
+done
+
+# Isolation evidence: kernel version visible to the workload.
+for pair in "runc baseline-runc" "gvisor sandbox"; do
+  set -- $pair
+  pod_yaml "kernel-$1" "$2" | sed 's/time.sleep(3600)/print(open("\/proc\/version").read())/' | kubectl apply -f - >/dev/null
+  sleep 8; k=$(kubectl -n bench logs "kernel-$1" 2>&1 | head -1); kubectl -n bench delete pod "kernel-$1" >/dev/null
+  $REC add track=sandbox id="kernel-$1" "name=Kernel visible inside pod ($1)" layer=runtime expected=measured actual=measured "detail=$k"
+done

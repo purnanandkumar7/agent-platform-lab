@@ -6,59 +6,35 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels:
-      app: agent
+    matchLabels: {app: agent}
   template:
     metadata:
-      labels:
-        app: agent
+      labels: {app: agent}
     spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
       containers:
       - name: agent
         image: agent-platform-lab/agent:latest
         imagePullPolicy: IfNotPresent
-        ports:
-        - containerPort: 8000
+        args: ["serve"]
+        ports: [{containerPort: 8000}]
         env:
-        - name: MODEL_BASE_URL
-          value: "http://model-server.platform.svc.cluster.local:8000/v1/chat/completions"
-        - name: MODEL_NAME
-          value: "qwen2.5-7b-instruct"
-        - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: "http://otel-collector.platform.svc.cluster.local:4317"
+        - {name: MODEL_BASE_URL, value: "http://mock-model:8000/v1/chat/completions"}
+        - {name: MODEL_NAME, value: "mock"}
+        - {name: MCP_URL, value: "http://mcp-server:8000/mcp"}
+        - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector:4317"}
+        - {name: OTEL_BSP_SCHEDULE_DELAY, value: "1000"}
         resources:
-          requests:
-            cpu: "250m"
-            memory: "256Mi"
-          limits:
-            cpu: "1"
-            memory: "512Mi"
-        livenessProbe:
-          httpGet:
-            path: /healthz
-            port: 8000
-          initialDelaySeconds: 10
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /readyz
-            port: 8000
-          initialDelaySeconds: 5
-          periodSeconds: 5
-        securityContext:
-          allowPrivilegeEscalation: false
-          runAsNonRoot: true
-          capabilities:
-            drop: ["ALL"]
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: "1", memory: 512Mi}
+        livenessProbe: {httpGet: {path: /healthz, port: 8000}, initialDelaySeconds: 5, periodSeconds: 10}
+        readinessProbe: {httpGet: {path: /readyz, port: 8000}, initialDelaySeconds: 3, periodSeconds: 5}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
 ---
 apiVersion: v1
 kind: Service
-metadata:
-  name: agent
-  namespace: platform
+metadata: {name: agent, namespace: platform}
 spec:
-  selector:
-    app: agent
-  ports:
-  - port: 8000
-    targetPort: 8000
+  selector: {app: agent}
+  ports: [{port: 8000, targetPort: 8000}]

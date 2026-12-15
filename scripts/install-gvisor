@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Install gVisor (runsc) into every kind node and register it with containerd.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+case "$(uname -m)" in x86_64) ARCH=x86_64 ;; arm64|aarch64) ARCH=aarch64 ;; esac
+URL="https://storage.googleapis.com/gvisor/releases/release/latest/$ARCH"
+TMP=$(mktemp -d)
+curl -fsSL -o "$TMP/runsc" "$URL/runsc"
+curl -fsSL -o "$TMP/containerd-shim-runsc-v1" "$URL/containerd-shim-runsc-v1"
+chmod +x "$TMP"/*
+
+for node in $(kind get nodes --name "$CLUSTER"); do
+  docker cp "$TMP/runsc" "$node:/usr/local/bin/runsc"
+  docker cp "$TMP/containerd-shim-runsc-v1" "$node:/usr/local/bin/containerd-shim-runsc-v1"
+  docker exec "$node" bash -c 'grep -q runsc /etc/containerd/config.toml || cat >> /etc/containerd/config.toml <<EOF
+
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runsc]
+  runtime_type = "io.containerd.runsc.v1"
+EOF
+systemctl restart containerd'
+done
+kubectl wait --for=condition=Ready nodes --all --timeout=120s
+
+# Prove it is really gVisor: a pod on the gvisor RuntimeClass must see the gVisor kernel (4.4.0).
+kubectl apply -f - <<EOF >/dev/null
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata: {name: gvisor-probe}
+handler: runsc
+EOF
+kubectl delete pod gvisor-probe --ignore-not-found >/dev/null
+kubectl apply -f - <<EOF >/dev/null
+apiVersion: v1
+kind: Pod
+metadata: {name: gvisor-probe}
+spec:
+  runtimeClassName: gvisor-probe
+  restartPolicy: Never
+  containers:
+  - {name: p, image: agent-platform-lab/mock-model:latest, imagePullPolicy: IfNotPresent, command: ["python","-c","print(open('/proc/version').read())"]}
+EOF
+for i in $(seq 1 60); do
+  phase=$(kubectl get pod gvisor-probe -o jsonpath='{.status.phase}' 2>/dev/null || true)
+  [ "$phase" = Succeeded ] || [ "$phase" = Failed ] && break
+  sleep 2
+done
+OUT=$(kubectl logs gvisor-probe 2>&1 || true)
+kubectl delete pod gvisor-probe --ignore-not-found >/dev/null
+echo "probe kernel: $OUT"
+echo "$OUT" | grep -q "4.4.0"

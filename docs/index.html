@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Platform Lab — Hours to Minutes</title>
+<title>Agent Platform Lab</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -18,7 +18,7 @@
     --ok: #22c55e;
     --deny: #ef4444;
     --warn: #f59e0b;
-    --fusion: #8b5cf6;
+    --violet: #8b5cf6;
   }
   html, body {
     height: 100%;
@@ -164,7 +164,7 @@
   }
   .section-head p { color: var(--muted); font-size: 16px; }
 
-  /* Architecture diagram — Fusion stack */
+  /* Architecture diagram */
   .arch-panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -280,6 +280,9 @@
   .badge.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.3); }
   .badge.success { background: rgba(34, 197, 94, 0.15); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.3); }
 
+  .rt { font-size:16px; margin:24px 0 12px; color:var(--text); }
+  .badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.3); }
+  .badge.deny { background: rgba(239, 68, 68, 0.15); color: var(--deny); border: 1px solid rgba(239, 68, 68, 0.3); }
   .empty { color: var(--muted); font-style: italic; padding: 24px; text-align: center; }
 
   /* YouTube card */
@@ -330,7 +333,7 @@
         <div class="brand-mark">APL</div>
         <div>
           <div style="font-size:17px">Agent Platform Lab</div>
-          <div class="version">v0.1.1</div>
+          <div class="version">v0.2.0</div>
         </div>
       </div>
     </div>
@@ -343,8 +346,7 @@
       <button class="nav-tab" onclick="openTab(event, 'community')">Community</button>
     </div>
     <div class="nav-right">
-      <button class="btn-ghost">Star</button>
-      <button class="btn-ghost">GitHub</button>
+      <a class="btn-ghost" style="text-decoration:none" href="https://github.com/purnanandkumar7/agent-platform-lab" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </nav>
@@ -354,9 +356,9 @@
   <!-- Overview / Hero -->
   <div id="overview" class="tab-panel active">
     <div class="hero">
-      <div class="hero-badge"><div class="hero-dot"></div>Hours to Minutes — Platform Track</div>
-      <h1>From prototype to production,<br>in hours not months.</h1>
-      <p>Deploy your AI agent with probes, resource limits, HorizontalPodAutoscaler, OpenTelemetry tracing, and open-source model serving (TGI + Qwen2.5-7B). One command deploys the full stack to kind — reproducible, measurable, vendor-neutral.</p>
+      <div class="hero-badge"><div class="hero-dot"></div>Platform track + sandbox track</div>
+      <h1>From a prototype agent<br>to a running platform.</h1>
+      <p>A LangGraph agent, an MCP tool server, probes, limits, an autoscaler and OpenTelemetry tracing on kind, with the timing and checks recorded by the scripts that ran them.</p>
       <div class="hero-actions">
         <button class="btn-primary" onclick="openTab(null, 'story')">See the End-to-End Story</button>
         <button class="btn-secondary" onclick="openTab(null, 'architecture')">View Architecture</button>
@@ -372,36 +374,36 @@
         <div class="track-card primary">
           <span class="track-tag primary">Platform track</span>
           <h3>Hours to Minutes</h3>
-          <p>Deploying the agent with Kubernetes probes, CPU/memory limits, a HorizontalPodAutoscaler, OpenTelemetry Collector for distributed tracing, and open-source model serving via TGI + Qwen2.5-7B.</p>
+          <p>The agent deployed with probes, limits, an autoscaler and a trace collector. Timings are measured, not claimed.</p>
           <ul class="track-features">
             <li><span class="feature-mark"></span>Liveness &amp; readiness probes + resource limits</li>
-            <li><span class="feature-mark"></span>HorizontalPodAutoscaler (CPU 60%, memory 70%)</li>
-            <li><span class="feature-mark"></span>OpenTelemetry Collector — one trace per agent run</li>
-            <li><span class="feature-mark"></span>Model serving: TGI + Qwen2.5-7B (open source)</li>
-            <li><span class="feature-mark"></span>One-command deploy to kind</li>
+            <li><span class="feature-mark"></span>HorizontalPodAutoscaler (CPU 60%)</li>
+            <li><span class="feature-mark"></span>OpenTelemetry Collector: one trace per agent run</li>
+            <li><span class="feature-mark"></span>Model via any OpenAI-compatible URL (mock model in CI)</li>
+            <li><span class="feature-mark"></span><code>make demo-up</code> then <code>make demo-run</code></li>
           </ul>
         </div>
         <div class="track-card">
           <span class="track-tag secondary">Sandbox track</span>
           <h3>Running agents safely</h3>
-          <p>Per-task Jobs, gVisor RuntimeClass, default-deny egress NetworkPolicy, short-lived projected tokens, and Kyverno admission guardrails.</p>
+          <p>Per-task Jobs, a sandbox RuntimeClass, default-deny egress, audience-bound short-lived tokens and Kyverno admission rules. One bypass attempt per layer.</p>
           <ul class="track-features">
-            <li><span class="feature-mark"></span>Per-task Kubernetes Job + gVisor RuntimeClass</li>
-            <li><span class="feature-mark"></span>Default-deny egress, allow-list only</li>
-            <li><span class="feature-mark"></span>Kyverno: no root, no privileged, no hostNetwork</li>
-            <li><span class="feature-mark"></span>OTel span audit per tool call</li>
+            <li><span class="feature-mark"></span>Per-task Job, pod removed after the task</li>
+            <li><span class="feature-mark"></span>Egress allow-list: DNS + MCP server + model only</li>
+            <li><span class="feature-mark"></span>Kyverno: no privileged, root, hostNetwork, hostPath, or missing RuntimeClass</li>
+            <li><span class="feature-mark"></span>Span per tool call: name, arguments, allow/deny</li>
           </ul>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Architecture — Fusion stack -->
+  <!-- Architecture -->
   <div id="architecture" class="tab-panel">
     <div class="section">
       <div class="section-head">
-        <h2>Architecture — Fusion-Powered Agent Platform</h2>
-        <p>Fusion CAS provides RAG, watsonX Orchestrate orchestrates agents, Slack and Outlook agents execute across channels.</p>
+        <h2>Architecture</h2>
+        <p>What the repo actually deploys: an agent, an MCP tool server, a model endpoint and a trace collector, with the sandbox controls around them.</p>
       </div>
       <div class="arch-panel">
         <div class="arch-diagram">
@@ -467,54 +469,54 @@
             <rect x="270" y="230" width="580" height="220" rx="14" fill="url(#grad-platform)" opacity="0.25"/>
 
             <!-- Layer labels -->
-            <text x="130" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">Channel Layer</text>
-            <text x="410" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">Orchestration</text>
-            <text x="720" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">Retrieval (RAG)</text>
-            <text x="560" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">Compute Platform</text>
+            <text x="130" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">Entry</text>
+            <text x="410" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">Agent</text>
+            <text x="720" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">Observability</text>
+            <text x="560" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">Kubernetes (kind)</text>
 
             <!-- Channel layer -->
             <rect x="30" y="40" width="200" height="90" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="2" class="node pulse-node"/>
-            <text x="130" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Outlook Agent</text>
-            <text x="130" y="82" text-anchor="middle" font-size="11" fill="#94a3b8">Email read/send</text>
-            <text x="130" y="98" text-anchor="middle" font-size="10" fill="#64748b">via Outlook</text>
+            <text x="130" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Client</text>
+            <text x="130" y="82" text-anchor="middle" font-size="11" fill="#94a3b8">POST /run or</text>
+            <text x="130" y="98" text-anchor="middle" font-size="10" fill="#64748b">scheduled task</text>
 
             <rect x="30" y="150" width="200" height="90" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="2" class="node pulse-node"/>
-            <text x="130" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Slack Agent</text>
-            <text x="130" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">DM / channels</text>
-            <text x="130" y="208" text-anchor="middle" font-size="10" fill="#64748b">via Slack</text>
+            <text x="130" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#ef4444">Per-task Job</text>
+            <text x="130" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">fresh pod per task</text>
+            <text x="130" y="208" text-anchor="middle" font-size="10" fill="#64748b">deleted afterwards</text>
 
             <!-- Center: Orchestrator -->
             <rect x="280" y="60" width="260" height="140" rx="12" fill="#0f172a" stroke="#8b5cf6" stroke-width="2" class="node pulse-node"/>
-            <text x="410" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#8b5cf6">Orchestrator</text>
-            <text x="410" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">plans &amp; routes tool calls</text>
-            <text x="410" y="124" text-anchor="middle" font-size="10" fill="#64748b">skill catalog • memory</text>
+            <text x="410" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#8b5cf6">Agent (LangGraph)</text>
+            <text x="410" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">calls model, routes tool calls</text>
+            <text x="410" y="124" text-anchor="middle" font-size="10" fill="#64748b">allow-list • audit spans</text>
 
-            <!-- Right: Fusion CAS RAG -->
+            <!-- Right: OTel Collector -->
             <rect x="590" y="60" width="260" height="140" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2" class="node pulse-node"/>
-            <text x="720" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">Fusion CAS</text>
-            <text x="720" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">RAG — vector retrieval</text>
-            <text x="720" y="124" text-anchor="middle" font-size="10" fill="#64748b">embeddings • re-rank</text>
+            <text x="720" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">OTel Collector</text>
+            <text x="720" y="106" text-anchor="middle" font-size="12" fill="#94a3b8">one trace per agent run</text>
+            <text x="720" y="124" text-anchor="middle" font-size="10" fill="#64748b">tool.name • args • decision</text>
 
             <!-- Bottom: Kubernetes platform -->
             <rect x="280" y="240" width="560" height="200" rx="14" fill="#1e1b1b" stroke="#22d3ee" stroke-width="2" class="node"/>
-            <text x="560" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Kubernetes Platform</text>
-            <text x="560" y="282" text-anchor="middle" font-size="11" fill="#94a3b8">probes • limits • HPA • OTel traces</text>
+            <text x="560" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="#22d3ee">Cluster</text>
+            <text x="560" y="282" text-anchor="middle" font-size="11" fill="#94a3b8">NetworkPolicy • Kyverno • probes • limits • HPA</text>
 
             <!-- Platform components -->
             <rect x="320" y="300" width="160" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" class="node"/>
             <text x="400" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">Agent Pod</text>
-            <text x="400" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">gVisor RuntimeClass</text>
+            <text x="400" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">RuntimeClass: sandbox</text>
             <text x="400" y="352" text-anchor="middle" font-size="10" fill="#64748b">probes + limits</text>
 
             <rect x="520" y="300" width="160" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" class="node"/>
             <text x="600" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">MCP Tool Server</text>
-            <text x="600" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">MCP Python SDK</text>
+            <text x="600" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">official MCP Python SDK</text>
             <text x="600" y="352" text-anchor="middle" font-size="10" fill="#64748b">echo + audit</text>
 
             <rect x="720" y="300" width="100" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" class="node"/>
             <text x="770" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#22d3ee">Model</text>
-            <text x="770" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">Qwen2.5-7B</text>
-            <text x="770" y="352" text-anchor="middle" font-size="10" fill="#64748b">TGI + local</text>
+            <text x="770" y="336" text-anchor="middle" font-size="10" fill="#94a3b8">any OpenAI-compatible</text>
+            <text x="770" y="352" text-anchor="middle" font-size="10" fill="#64748b">URL (mock in CI)</text>
 
             <!-- Animated data flows -->
             <path d="M 130 85 C 180 85 240 95 280 105" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
@@ -524,7 +526,7 @@
             <path d="M 400 345 C 440 345 500 345 520 345" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
             <path d="M 680 345 C 700 345 720 345 720 345" stroke="#334155" stroke-width="2" fill="none" marker-end="url(#arrow)" class="flow-line" stroke-dasharray="40"/>
             <path d="M 600 390 C 500 390 350 390 220 390 C 150 390 130 245 130 245" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="6,4" fill="none" marker-end="url(#arrow-purple)" class="flow-line" stroke-dasharray="40"/>
-            <path d="M 770 345 C 820 345 880 345 860 195 C 850 185 830 180 820 180" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrow-cyan)" class="flow-line" stroke-dasharray="40"/>
+            <path d="M 440 300 C 440 262 640 250 700 203" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrow-cyan)" class="flow-line" stroke-dasharray="40"/>
 
             <!-- Flow indicator dots -->
             <circle cx="130" cy="85" r="3" fill="#334155">
@@ -544,7 +546,7 @@
             </circle>
           </svg>
         </div>
-        <div class="arch-caption">Fusion CAS (RAG) feeds retrieved context to watsonX Orchestrate, which plans and routes tool calls across Slack and Outlook agents. The Kubernetes platform runs the agent pod, MCP tool server, and local model under production primitives (probes, limits, HPA, OTel traces).</div>
+        <div class="arch-caption">The agent (LangGraph) calls any OpenAI-compatible model URL, then calls tools on an MCP server built with the official Python SDK. Each tool call is checked against an allow-list and recorded as a span (name, arguments, decision) in the same trace as the run. In the sandbox track each task is its own Job pod, with default-deny egress and admission rules around it.</div>
       </div>
     </div>
   </div>
@@ -557,42 +559,18 @@
         <p>From zero to a production-grade agent platform — the full flow, layer by layer.</p>
       </div>
       <div class="story-grid">
-        <div class="story-card">
-          <div class="story-step">1</div>
-          <div class="story-meta">Shared Base</div>
-          <h3>LangGraph agent + MCP server</h3>
-          <p>A LangGraph planner calls a small local open model through the <code>MODEL_BASE_URL</code> environment variable. The MCP tool server (official MCP Python SDK) exposes a safe <code>echo</code> tool with audit logging on every call.</p>
-        </div>
-        <div class="story-card">
-          <div class="story-step">2</div>
-          <div class="story-meta">Platform Primitives</div>
-          <h3>Probes, limits, HPA</h3>
-          <p>Kubernetes liveness and readiness probes keep the agent healthy. CPU/memory limits prevent runaway workloads. A HorizontalPodAutoscaler scales from 1 to 5 replicas based on CPU (60%) and memory (70%) utilization.</p>
-        </div>
-        <div class="story-card">
-          <div class="story-step">3</div>
-          <div class="story-meta">Observability</div>
-          <h3>One trace per agent run</h3>
-          <p>An OpenTelemetry Collector receives OTLP traces from the agent. Every tool call becomes a span carrying tool name, arguments, and decision — full auditability without vendor lock-in.</p>
-        </div>
-        <div class="story-card">
-          <div class="story-step">4</div>
-          <div class="story-meta">Model Serving</div>
-          <h3>TGI + Qwen2.5-7B</h3>
-          <p>Open-source model serving via Text Generation Inference (TGI) with Qwen2.5-7B-Instruct. Runs locally, configured through <code>MODEL_BASE_URL</code> — no proprietary model endpoints required.</p>
-        </div>
-        <div class="story-card">
-          <div class="story-step">5</div>
-          <div class="story-meta">One-Command Deploy</div>
-          <h3><code>make demo-up</code></h3>
-          <p>Create a kind cluster, build and load base images, deploy the MCP server and agent. A manual prototype deploy that used to take hours now runs in minutes — reproducible on any laptop or CI runner.</p>
-        </div>
-        <div class="story-card">
-          <div class="story-step">6</div>
-          <div class="story-meta">Validation</div>
-          <h3>CI with kind</h3>
-          <p>GitHub Actions creates kind, builds images, runs the platform track, and fails on any unexpected result. gVisor steps are recorded locally and labeled "recorded locally" since GitHub-hosted runners lack nested virtualization.</p>
-        </div>
+        <div class="story-card"><div class="story-step">1</div><div class="story-meta">Shared base</div><h3>Agent + MCP server</h3>
+          <p>A LangGraph agent calls a model through <code>MODEL_BASE_URL</code> and calls tools on an MCP server built with the official Python SDK. In CI a deterministic mock model stands in, so the whole path is tested without a GPU.</p></div>
+        <div class="story-card"><div class="story-step">2</div><div class="story-meta">Platform</div><h3>Probes, limits, autoscaling</h3>
+          <p>The agent runs as a Deployment with liveness and readiness probes, CPU and memory limits and an HPA. The run script reads these back from the live object rather than trusting the manifest.</p></div>
+        <div class="story-card"><div class="story-step">3</div><div class="story-meta">Observability</div><h3>One trace per run</h3>
+          <p>The agent exports OTLP to a collector. A run is one trace; each tool call is a child span with name, arguments and decision. The script counts distinct trace ids in the collector output.</p></div>
+        <div class="story-card"><div class="story-step">4</div><div class="story-meta">Sandbox</div><h3>Contain the agent</h3>
+          <p>Each task is a Job in a namespace with default-deny egress, a sandbox RuntimeClass, and Kyverno rules. Untrusted code gets a fresh pod, a narrow network and no host access.</p></div>
+        <div class="story-card"><div class="story-step">5</div><div class="story-meta">Break it on purpose</div><h3>One attempt per layer</h3>
+          <p>Reach a blocked host, the metadata address and the API server. Submit privileged, root, hostNetwork, hostPath and no-RuntimeClass pods. Replay a token for the wrong audience. Each outcome is recorded, including the ones that were not stopped.</p></div>
+        <div class="story-card"><div class="story-step">6</div><div class="story-meta">Cost</div><h3>Start time and memory</h3>
+          <p>With gVisor installed, the same pod is started under runc and under gVisor on one node. Median start time and memory are recorded. Where gVisor can't run, the rows say skipped.</p></div>
       </div>
     </div>
   </div>
@@ -601,39 +579,26 @@
   <div id="results" class="tab-panel">
     <div class="section">
       <div class="section-head">
-        <h2>Real Results</h2>
-        <p>Live data from <code>data/results.json</code>, rendered by <code>fetch()</code>.</p>
+        <h2>Results</h2>
+        <p>Every row is written by the run scripts from what the cluster actually did. Nothing on this page is typed in by hand.</p>
       </div>
-      <div style="margin-bottom: 32px;">
-        <h3 style="font-size:16px; margin-bottom:12px; color:var(--text);">Platform track runs</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Step</th><th>Duration</th><th>Status</th><th>Notes</th></tr></thead>
-            <tbody id="platform-table"></tbody>
-          </table>
-        </div>
-      </div>
-      <div style="margin-bottom: 32px;">
-        <h3 style="font-size:16px; margin-bottom:12px; color:var(--text);">Sandbox track — allow / deny tests</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Test</th><th>Result</th><th>Notes</th></tr></thead>
-            <tbody id="sandbox-table"></tbody>
-          </table>
-        </div>
-      </div>
-      <div style="margin-bottom: 32px;">
-        <h3 style="font-size:16px; margin-bottom:12px; color:var(--text);">gVisor vs runc — measured overhead</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Metric</th><th>gVisor</th><th>runc</th><th>Notes</th></tr></thead>
-            <tbody id="timing-table"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="notices">
-        <b>gVisor in CI:</b> GitHub-hosted runners don't support nested virtualization, so the gVisor step was recorded locally and labeled "recorded locally" on the site. The CI workflow creates kind, runs both tracks, and fails on any unexpected result.
-      </div>
+      <div id="results-meta" class="notices" style="margin:0 0 24px;">Loading results...</div>
+      <h3 class="rt">Platform track</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Check</th><th>Expected</th><th>Observed</th><th>Outcome</th><th>Detail</th></tr></thead>
+        <tbody id="platform-table"></tbody>
+      </table></div>
+      <h3 class="rt">Sandbox track: does each layer stop what it should?</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Layer</th><th>Attempt</th><th>Expected</th><th>Observed</th><th>Outcome</th></tr></thead>
+        <tbody id="sandbox-table"></tbody>
+      </table></div>
+      <h3 class="rt">Sandbox track: runtime cost and isolation evidence</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Measurement</th><th>Value</th><th>Detail</th></tr></thead>
+        <tbody id="timing-table"></tbody>
+      </table></div>
+      <div class="notices"><b>Reading this page:</b> "skipped" means the check could not run in that environment and is not counted as a pass. The <code>recorded by</code> line above says whether the numbers came from CI or from a local run. Memory and start-time figures are single-host comparisons, not benchmarks.</div>
     </div>
   </div>
 
@@ -645,13 +610,16 @@
         <p>Repo layout and quick start.</p>
       </div>
       <pre style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; color: #cbd5e1; font-size: 13px; overflow-x: auto;"><code>agent-platform-lab/
-├── base/             # LangGraph agent + MCP tool server + Dockerfile (shared)
-├── track-platform/   # "Hours to Minutes": probes, limits, HPA, OTel, model serving
-├── track-sandbox/    # "Sandboxing": per-task Job, gVisor, NetworkPolicy, Kyverno
-├── scripts/          # demo-up, run-platform, run-sandbox
-├── data/results.json # real results from both tracks
-├── docs/             # github.io site (this page)
-└── .github/workflows/e2e.yml</code></pre>
+├── base/             # agent, MCP tool server, mock model, shared manifests
+├── track-platform/   # probes, limits, HPA, OTel collector
+├── track-sandbox/    # egress policy, Kyverno rules, bypass-attempt manifests
+├── scripts/          # demo-up, run-platform, run-sandbox, record.py
+├── docs/             # this site; docs/data/results.json is written by the scripts
+├── Makefile          # make demo-up | demo-run | check
+└── .github/workflows/e2e.yml
+
+make demo-up            # kind + Calico + Kyverno + images   (GVISOR=1 adds gVisor)
+make demo-run           # both tracks, then fail on any unexpected result</</code></pre>
     </div>
   </div>
 
@@ -660,24 +628,20 @@
     <div class="section">
       <div class="section-head">
         <h2>Community</h2>
-        <p>Star the repo, watch the demo, and join the conversation.</p>
+        <p>Repository and recorded demo.</p>
       </div>
       <div class="yt-card">
-        <h3>Watch the demo video</h3>
-        <p>Full walkthrough of the Hours to Minutes platform track: from prototype to production-grade agent deployment.</p>
-        <div style="display:flex; gap:12px; flex-wrap:wrap;">
-          <a href="https://youtu.be/XMYs0Qe-9Fk?si=M_Zg19gcJrEgK8CV" class="yt-btn" target="_blank">
+        <h3>Demo video</h3>
+        <p>A recorded walkthrough. Figures in the Results tab come from the scripts, not from the video.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+          <a href="https://youtu.be/XMYs0Qe-9Fk?si=M_Zg19gcJrEgK8CV" class="yt-btn" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             Open on YouTube
           </a>
-          <a href="assets/demo.mp4" class="yt-btn" target="_blank">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            Download MP4 (19MB)
-          </a>
         </div>
-        <video controls width="100%" max-width="640" style="margin-top:16px; border:1px solid var(--border); border-radius:10px; background:#020617;">
+        <p style="margin-top:28px;">Related demo (recorded separately, not produced by this repo's scripts): GitOps driving an agent orchestrator.</p>
+        <video controls preload="none" style="width:100%; max-width:720px; margin-top:8px; border:1px solid var(--border); border-radius:10px; background:#020617;">
           <source src="assets/demo.mp4" type="video/mp4">
-          Your browser does not support the video tag.
         </video>
       </div>
     </div>
@@ -686,7 +650,7 @@
 </div>
 
 <footer>
-  Apache-2.0 Licensed &nbsp;•&nbsp; Built for OpenShellCon &nbsp;•&nbsp; gh-pages from /docs on main &nbsp;•&nbsp; Vendor-neutral, no IBM product mentions
+  Apache-2.0 &nbsp;•&nbsp; GitHub Pages from /docs on main
 </footer>
 
 <script>
@@ -698,51 +662,50 @@ function openTab(evt, tabName) {
   if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
 }
 
+function cell(tr, text, cls) {
+  var td = document.createElement('td');
+  if (cls) { var sp = document.createElement('span'); sp.className = 'badge ' + cls; sp.textContent = text; td.appendChild(sp); }
+  else td.textContent = text == null ? '' : text;
+  tr.appendChild(td);
+}
+function outcome(r) {
+  if (r.actual === 'skipped') return ['SKIPPED', 'warn'];
+  if (r.expected === 'measured') return ['MEASURED', 'ok'];
+  return r.pass ? ['AS EXPECTED', 'ok'] : ['UNEXPECTED', 'deny'];
+}
+function fill(id, rows, build, emptyCols) {
+  var body = document.getElementById(id);
+  body.textContent = '';
+  if (!rows.length) {
+    var tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = emptyCols; td.className = 'empty'; td.textContent = 'No results recorded yet.';
+    tr.appendChild(td); body.appendChild(tr); return;
+  }
+  rows.forEach(function (r) { var tr = document.createElement('tr'); build(tr, r); body.appendChild(tr); });
+}
 async function loadResults() {
   try {
-    var resp = await fetch('../data/results.json');
-    if (!resp.ok) throw new Error('not found');
-    var data = await resp.json();
-    var runs = data.runs || [];
-
-    var platformBody = document.getElementById('platform-table');
-    var sandboxBody = document.getElementById('sandbox-table');
-    var timingBody = document.getElementById('timing-table');
-
-    runs.forEach(function(r) {
-      if (r.track === 'platform') {
-        var tr = document.createElement('tr');
-        var badge = r.status === 'success' ? '<span class="badge success">OK</span>' : '<span class="badge deny">FAIL</span>';
-        tr.innerHTML = '<td>' + r.step + '</td><td>' + r.duration_seconds + 's</td><td>' + badge + '</td><td>' + (r.notes || '-') + '</td>';
-        platformBody.appendChild(tr);
-      } else if (r.track === 'sandbox') {
-        if (r.step === 'gvisor-vs-runc') {
-          var tr1 = document.createElement('tr');
-          tr1.innerHTML = '<td>Pod start time</td><td>' + r.pod_start_ms + ' ms</td><td>' + r.runc_pod_start_ms + ' ms</td><td>gVisor vs runc</td>';
-          timingBody.appendChild(tr1);
-          var tr2 = document.createElement('tr');
-          tr2.innerHTML = '<td>Memory</td><td>' + r.gvisor_memory_mb + ' MB</td><td>' + r.runc_memory_mb + ' MB</td><td>gVisor vs runc</td>';
-          timingBody.appendChild(tr2);
-        } else if (r.step === 'run-sandbox') {
-          var tr = document.createElement('tr');
-          var badge = r.status === 'success' ? '<span class="badge success">OK</span>' : '<span class="badge deny">FAIL</span>';
-          tr.innerHTML = '<td>Per-task agent Job</td><td>' + badge + '</td><td>' + (r.notes || 'task ' + r.task_id) + '</td>';
-          sandboxBody.appendChild(tr);
-        } else if (r.status === 'denied') {
-          var tr = document.createElement('tr');
-          tr.innerHTML = '<td>' + r.step.replace(/-/g, ' ') + '</td><td><span class="badge deny">DENIED</span></td><td>' + (r.notes || r.target || '-') + '</td>';
-          sandboxBody.appendChild(tr);
-        } else if (r.status === 'measured') {
-          var tr = document.createElement('tr');
-          tr.innerHTML = '<td>' + r.step.replace(/-/g, ' ') + '</td><td><span class="badge ok">MEASURED</span></td><td>' + (r.notes || '-') + '</td>';
-          sandboxBody.appendChild(tr);
-        }
-      }
-    });
+    var resp = await fetch('data/results.json', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    var data = await resp.json(), all = data.results || [], m = data.meta || {};
+    var parts = [];
+    if (m.recorded_by) parts.push('recorded by: ' + m.recorded_by);
+    if (m.sandbox_runtime) parts.push('sandbox runtime: ' + m.sandbox_runtime);
+    if (m.demo_up_seconds) parts.push('demo-up: ' + m.demo_up_seconds + 's');
+    document.getElementById('results-meta').textContent = parts.length ? parts.join('  |  ') : (m.note || 'No run recorded.');
+    fill('platform-table', all.filter(function (r) { return r.track === 'platform'; }), function (tr, r) {
+      var o = outcome(r); cell(tr, r.name); cell(tr, r.expected); cell(tr, r.value != null ? r.value + ' ' + (r.unit || '') : r.actual);
+      cell(tr, o[0], o[1]); cell(tr, r.detail || '');
+    }, 5);
+    var sb = all.filter(function (r) { return r.track === 'sandbox'; });
+    fill('sandbox-table', sb.filter(function (r) { return r.layer !== 'runtime'; }), function (tr, r) {
+      var o = outcome(r); cell(tr, r.layer); cell(tr, r.name); cell(tr, r.expected); cell(tr, r.actual); cell(tr, o[0], o[1]);
+    }, 5);
+    fill('timing-table', sb.filter(function (r) { return r.layer === 'runtime'; }), function (tr, r) {
+      cell(tr, r.name); cell(tr, r.actual === 'skipped' ? 'skipped' : (r.value != null ? r.value + ' ' + (r.unit || '') : r.actual)); cell(tr, r.detail || '');
+    }, 3);
   } catch (e) {
-    document.getElementById('platform-table').innerHTML = '<tr><td colspan="4" class="empty">Unable to load results.json</td></tr>';
-    document.getElementById('sandbox-table').innerHTML = '<tr><td colspan="3" class="empty">Unable to load results.json</td></tr>';
-    document.getElementById('timing-table').innerHTML = '<tr><td colspan="4" class="empty">Unable to load results.json</td></tr>';
+    document.getElementById('results-meta').textContent = 'Could not load data/results.json (' + e.message + ').';
   }
 }
 

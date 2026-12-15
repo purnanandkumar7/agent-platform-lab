@@ -1,42 +1,48 @@
 #!/usr/bin/env bash
+# demo-up: kind cluster + NetworkPolicy-capable CNI + Kyverno + images (+ gVisor if GVISOR=1).
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# demo-up: create kind cluster, build base images, deploy base services.
-# Results appended to data/results.json.
+T0=$(now_ms)
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-RESULTS_FILE="$ROOT_DIR/data/results.json"
+if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
+  echo "==> kind cluster"
+  kind create cluster --name "$CLUSTER" --config "$ROOT/scripts/kind-config.yaml" --wait 60s || true
+fi
 
-echo '{"runs":[]}' > "$RESULTS_FILE"
+echo "==> Calico (NetworkPolicy enforcement)"
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.27.3/manifests/calico.yaml >/dev/null
+kubectl -n kube-system rollout status ds/calico-node --timeout=300s
+kubectl wait --for=condition=Ready nodes --all --timeout=300s
 
-start_ts=$(date +%s)
+echo "==> images"
+docker build -q -t agent-platform-lab/agent:latest "$ROOT/base/agent"
+docker build -q -t agent-platform-lab/mcp-server:latest "$ROOT/base/mcp_server"
+docker build -q -t agent-platform-lab/mock-model:latest "$ROOT/base/mock_model"
+for i in agent mcp-server mock-model; do kind load docker-image "agent-platform-lab/$i:latest" --name "$CLUSTER" >/dev/null; done
 
-echo "==> Creating kind cluster"
-kind create cluster --name agent-platform-lab || true
+echo "==> Kyverno (admission control)"
+kubectl create -f https://github.com/kyverno/kyverno/releases/download/v1.12.5/install.yaml >/dev/null 2>&1 || \
+  kubectl replace -f https://github.com/kyverno/kyverno/releases/download/v1.12.5/install.yaml >/dev/null 2>&1 || true
+kubectl -n kyverno rollout status deploy/kyverno-admission-controller --timeout=300s
 
-echo "==> Building base images"
-docker build -t agent-platform-lab/mcp-server:latest "$ROOT_DIR/base/mcp_server"
-docker build -t agent-platform-lab/agent:latest "$ROOT_DIR/base/agent"
-
-echo "==> Loading images into kind"
-kind load docker-image agent-platform-lab/mcp-server:latest --name agent-platform-lab
-kind load docker-image agent-platform-lab/agent:latest --name agent-platform-lab
-
-end_ts=$(date +%s)
-duration=$((end_ts - start_ts))
-
-cat > "$RESULTS_FILE" <<EOF
-{
-  "runs": [
-    {
-      "track": "base",
-      "step": "demo-up",
-      "duration_seconds": $duration,
-      "status": "success",
-      "created_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    }
-  ]
-}
+RUNTIME_HANDLER=runc
+if [ "${GVISOR:-0}" = "1" ]; then
+  echo "==> gVisor (runsc) on kind node"
+  if bash "$ROOT/scripts/install-gvisor"; then RUNTIME_HANDLER=runsc; else echo "gVisor install failed; falling back to runc"; fi
+fi
+cat <<EOF | kubectl apply -f -
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata: {name: sandbox}
+handler: $RUNTIME_HANDLER
+---
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata: {name: gvisor}
+handler: runsc
 EOF
 
-echo "==> demo-up complete in ${duration}s"
+T1=$(now_ms)
+$REC meta "sandbox_runtime=$RUNTIME_HANDLER" "demo_up_seconds=$(( (T1 - T0) / 1000 ))" "recorded_by=${RECORDED_BY:-local}"
+echo "==> demo-up done in $(( (T1 - T0) / 1000 ))s (sandbox runtime: $RUNTIME_HANDLER)"

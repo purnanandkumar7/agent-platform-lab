@@ -1,0 +1,71 @@
+# Shared services used by both tracks. Scripts substitute __NS__ and the __RC__ line
+# (sandbox track: "runtimeClassName: sandbox", platform track: line removed).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-model
+  namespace: __NS__
+  labels: {app: mock-model}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: mock-model}
+  template:
+    metadata:
+      labels: {app: mock-model}
+    spec:
+      __RC__
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: mock-model
+        image: agent-platform-lab/mock-model:latest
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 8000}]
+        readinessProbe: {httpGet: {path: /, port: 8000}, periodSeconds: 3}
+        resources:
+          requests: {cpu: 50m, memory: 32Mi}
+          limits: {cpu: 250m, memory: 64Mi}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mock-model, namespace: __NS__}
+spec:
+  selector: {app: mock-model}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-server
+  namespace: __NS__
+  labels: {app: mcp-server}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: mcp-server}
+  template:
+    metadata:
+      labels: {app: mcp-server}
+    spec:
+      __RC__
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: mcp-server
+        image: agent-platform-lab/mcp-server:latest
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 8000}]
+        readinessProbe: {tcpSocket: {port: 8000}, periodSeconds: 3}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 250m, memory: 128Mi}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mcp-server, namespace: __NS__}
+spec:
+  selector: {app: mcp-server}
+  ports: [{port: 8000, targetPort: 8000}]
