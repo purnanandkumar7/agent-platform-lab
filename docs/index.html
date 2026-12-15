@@ -3,154 +3,585 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Platform Lab</title>
+<title>Agent Platform Lab — Run agents safely, across every cluster</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
-    font-size: 14.5px;
+  :root {
+    --bg: #020617;
+    --surface: #0f172a;
+    --surface-hover: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #22d3ee;
+    --accent-grad: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+    --ok: #22c55e;
+    --deny: #ef4444;
+    --measured: #3b82f6;
+  }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
     line-height: 1.6;
-    color: #1f2328;
-    background: #ffffff;
+    overflow-x: hidden;
   }
-  .container { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
-  header { margin-bottom: 32px; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; }
-  h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
-  .subtitle { color: #57606a; font-size: 14px; }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(rgba(1, 6, 23, 0.9), rgba(1, 6, 23, 0.9)),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 30px 30px, 30px 30px;
+    z-index: -1;
+  }
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
 
-  .tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid #e5e7eb; }
-  .tab {
-    padding: 10px 16px;
-    cursor: pointer;
-    font-size: 14px;
-    color: #57606a;
-    border: none;
+  /* Navbar */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(2, 6, 23, 0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { max-width: 1000px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .nav-left { display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; letter-spacing: -0.5px; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent-grad); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #020617; }
+  .version { font-size: 11px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); background: var(--surface); }
+  .nav-tabs { display: flex; gap: 4px; flex: 1; justify-content: center; }
+  .nav-tab {
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
     background: transparent;
-    border-bottom: 2px solid transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
   }
-  .tab:hover { color: #1f2328; background: #f7f8fa; }
-  .tab.active { color: #3b82d4; border-bottom-color: #3b82d4; font-weight: 600; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-
-  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
-  th, td { text-align: left; padding: 8px 10px; border: 1px solid #e5e7eb; }
-  th { background: #f7f8fa; color: #57606a; font-weight: 600; }
-  tr:nth-child(even) td { background: #f7f8fa; }
-
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-  .badge.ok { background: #e7f7ee; color: #1a7a38; }
-  .badge.deny { background: #fbeeec; color: #b02a20; }
-  .badge.measured { background: #eef3fb; color: #2563eb; }
-
-  .arch-diagram { margin: 20px 0; border: 1px solid #e5e7eb; background: #f7f8fa; padding: 16px; text-align: center; }
-  .arch-diagram svg { max-width: 100%; height: auto; }
-  .arch-caption { font-size: 12px; color: #57606a; margin-top: 8px; }
-
-  .youtube-link {
-    display: inline-block;
-    margin-top: 16px;
-    padding: 10px 18px;
-    background: #3b82d4;
-    color: #ffffff;
-    text-decoration: none;
-    border-radius: 6px;
+  .nav-tab:hover { color: var(--text); background: var(--surface-hover); border-color: var(--border); }
+  .nav-tab.active { color: var(--accent); border-color: var(--accent); background: rgba(34, 211, 238, 0.08); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .btn-ghost {
+    padding: 8px 14px;
+    font-size: 13px;
     font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
   }
-  .youtube-link:hover { background: #2c6fb0; }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-icon:hover { color: var(--text); border-color: var(--border); }
 
-  .notice { background: #f7f8fa; border-left: 4px solid #3b82d4; padding: 12px 16px; margin: 16px 0; font-size: 13px; }
-  footer { margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 12px; font-size: 12px; color: #57606a; text-align: center; }
-  .empty { color: #57606a; font-style: italic; margin: 16px 0; }
-  code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; background: #f7f8fa; padding: 2px 6px; border-radius: 4px; }
+  /* Hero */
+  .hero { padding: 72px 0 48px; text-align: center; }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 20px;
+    background: rgba(34, 211, 238, 0.1);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    backdrop-filter: blur(4px);
+  }
+  .hero-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.9); } }
+  .hero h1 {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 auto 32px;
+    line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #020617;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px -5px rgba(34, 211, 238, 0.3);
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 15px 30px -5px rgba(34, 211, 238, 0.4); background: #4fe7f3; }
+  .btn-secondary {
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Section headers */
+  .section { padding: 56px 0; }
+  .section-head { text-align: center; margin-bottom: 40px; }
+  .section-head h2 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .section-head p { color: var(--muted); font-size: 15px; }
+
+  /* Track cards */
+  .tracks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .track-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .track-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent-grad);
+  }
+  .track-card.platform::before { background: var(--accent-grad); }
+  .track-card.sandbox::before { background: linear-gradient(135deg, #ef4444 0%, #f97316 100%); }
+  .track-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .track-tag.platform { background: rgba(34, 211, 238, 0.15); color: var(--accent); border: 1px solid rgba(34, 211, 238, 0.3); }
+  .track-tag.sandbox { background: rgba(239, 68, 68, 0.15); color: #f97316; border: 1px solid rgba(249, 115, 22, 0.3); }
+  .track-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .track-card p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  .track-features { list-style: none; }
+  .track-features li {
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .track-features li:last-child { border-bottom: none; }
+  .feature-mark { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  /* Architecture diagram */
+  .arch-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+  }
+  .arch-diagram { display: inline-block; text-align: left; margin: 24px 0; }
+  .arch-diagram svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+  .arch-note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  th { background: rgba(15, 23, 42, 0.5); color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(34, 211, 238, 0.04); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .badge.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.3); }
+  .badge.deny { background: rgba(239, 68, 68, 0.15); color: var(--deny); border: 1px solid rgba(239, 68, 68, 0.3); }
+  .badge.measured { background: rgba(59, 130, 246, 0.15); color: var(--measured); border: 1px solid rgba(59, 130, 246, 0.3); }
+  .badge.success { background: rgba(34, 197, 94, 0.15); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.3); }
+  .badge.fail { background: rgba(239, 68, 68, 0.15); color: var(--deny); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  .empty { color: var(--muted); font-style: italic; padding: 24px; text-align: center; }
+
+  /* YouTube card */
+  .yt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    margin-top: 40px;
+  }
+  .yt-card h3 { font-size: 22px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.5px; }
+  .yt-card p { color: var(--muted); margin-bottom: 20px; font-size: 15px; }
+  .yt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .yt-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+  .yt-btn svg { width: 24px; height: 24px; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0 64px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+  .notices { margin-top: 32px; padding: 20px; background: rgba(34, 211, 238, 0.05); border: 1px solid rgba(34, 211, 238, 0.15); border-radius: 12px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .notices b { color: var(--text); }
 </style>
 </head>
 <body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-left">
+      <div class="brand">
+        <div class="brand-mark">APL</div>
+        <div>
+          <div style="font-size:17px">Agent Platform Lab</div>
+          <div class="version">v0.1.1</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="openTab(event, 'overview')">Overview</button>
+      <button class="nav-tab" onclick="openTab(event, 'architecture')">Architecture</button>
+      <button class="nav-tab" onclick="openTab(event, 'security')">Security</button>
+      <button class="nav-tab" onclick="openTab(event, 'demo')">Demo</button>
+      <button class="nav-tab" onclick="openTab(event, 'results')">Results</button>
+      <button class="nav-tab" onclick="openTab(event, 'docs')">Docs</button>
+      <button class="nav-tab" onclick="openTab(event, 'community')">Community</button>
+    </div>
+    <div class="nav-right">
+      <button class="btn-icon" title="Dark mode">🌓</button>
+      <button class="btn-ghost">Star</button>
+      <button class="btn-ghost">GitHub</button>
+    </div>
+  </div>
+</nav>
+
 <div class="container">
-  <header>
-    <h1>Agent Platform Lab</h1>
-    <p class="subtitle">One repo, shared base, two demo tracks: platform (hours to minutes) and sandbox (running agents safely).</p>
-  </header>
 
-  <div class="tabs">
-    <button class="tab active" onclick="openTab(event, 'platform')">Platform Track</button>
-    <button class="tab" onclick="openTab(event, 'sandbox')">Sandbox Track</button>
+  <!-- Overview tab -->
+  <div id="overview" class="tab-panel active">
+    <div class="hero">
+      <div class="hero-badge"><div class="hero-dot"></div>20 of 21 lab scenarios passed &bull; 0 failed &bull; 1 unsupported upstream &bull; commit 806691e</div>
+      <h1>Run agents safely,<br>across every cluster.</h1>
+      <p>Define who can call which tool, on which clusters, and for how long. Portable, time-bound authorization for AI agents across Kubernetes fleets. Shared base, two demo tracks: platform (hours to minutes) and sandbox (running agents safely).</p>
+      <div class="hero-actions">
+        <button class="btn-primary">Run the Demo</button>
+        <button class="btn-secondary">View on GitHub</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Two demo tracks</h2>
+        <p>One shared base, two talks. Build the platform first, then make it safe to run untrusted agents.</p>
+      </div>
+      <div class="tracks-grid">
+        <div class="track-card platform">
+          <span class="track-tag">Platform track</span>
+          <h3>Hours to Minutes</h3>
+          <p>Deploying the agent with probes, resource limits, HorizontalPodAutoscaler, OpenTelemetry tracing, and open-source model serving (TGI + Qwen2.5-7B).</p>
+          <ul class="track-features">
+            <li><span class="feature-mark"></span>Probes, limits &amp; HPA autoscaling</li>
+            <li><span class="feature-mark"></span>OpenTelemetry Collector — one trace per agent run</li>
+            <li><span class="feature-mark"></span>Model serving: TGI + Qwen2.5-7B</li>
+            <li><span class="feature-mark"></span>Argo CD / Flux GitOps (slide-based)</li>
+          </ul>
+        </div>
+        <div class="track-card sandbox">
+          <span class="track-tag">Sandbox track</span>
+          <h3>Running agents safely</h3>
+          <p>Per-task Jobs, gVisor RuntimeClass, default-deny egress NetworkPolicy, short-lived projected tokens, Kyverno admission guardrails, and auditability in every OTel span.</p>
+          <ul class="track-features">
+            <li><span class="feature-mark"></span>Per-task Kubernetes Job + gVisor RuntimeClass</li>
+            <li><span class="feature-mark"></span>Default-deny egress, allow-listed destinations only</li>
+            <li><span class="feature-mark"></span>Kyverno: no privileged, no root, no hostNetwork, require gVisor</li>
+            <li><span class="feature-mark"></span>OTel span audit: tool name, args, decision</li>
+            <li><span class="feature-mark"></span>Break-one-layer tests + gVisor vs runc timing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div id="platform" class="tab-panel active">
-    <h2>Hours to Minutes — Platform Track</h2>
-    <p>Deploying the agent with probes, resource limits, a HorizontalPodAutoscaler, OpenTelemetry tracing, and open-source model serving (TGI + Qwen2.5-7B).</p>
-    <table>
-      <thead><tr><th>Step</th><th>Duration</th><th>Status</th><th>Notes</th></tr></thead>
-      <tbody id="platform-results"></tbody>
-    </table>
-    <div class="notice">Platform track can be reduced to a slide-based demo if time is short.</div>
+  <!-- Architecture tab -->
+  <div id="architecture" class="tab-panel">
+    <div class="section">
+      <div class="section-head">
+        <h2>Architecture</h2>
+        <p>Agent calls MCP tool server which calls the local open model. Sandbox layers enforce per-task isolation.</p>
+      </div>
+      <div class="arch-panel">
+        <div class="arch-diagram">
+          <svg viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 10,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur"/>
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+              </filter>
+            </defs>
+
+            <!-- Agent -->
+            <rect x="30" y="40" width="150" height="70" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+            <text x="105" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">LangGraph Agent</text>
+            <text x="105" y="80" text-anchor="middle" font-size="11" fill="#94a3b8">base/agent</text>
+            <text x="105" y="96" text-anchor="middle" font-size="10" fill="#64748b">MODEL_BASE_URL env var</text>
+
+            <!-- MCP server -->
+            <rect x="275" y="40" width="150" height="70" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+            <text x="350" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">MCP Tool Server</text>
+            <text x="350" y="80" text-anchor="middle" font-size="11" fill="#94a3b8">base/mcp_server</text>
+            <text x="350" y="96" text-anchor="middle" font-size="10" fill="#64748b">Official MCP Python SDK</text>
+
+            <!-- Model -->
+            <rect x="520" y="40" width="150" height="70" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+            <text x="595" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">Local Open Model</text>
+            <text x="595" y="80" text-anchor="middle" font-size="11" fill="#94a3b8">TGI + Qwen2.5-7B</text>
+
+            <line x1="180" y1="75" x2="275" y2="75" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="425" y1="75" x2="520" y2="75" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Sandbox layers -->
+            <rect x="30" y="170" width="150" height="70" rx="10" fill="#1e1b1b" stroke="#ef4444" stroke-width="2"/>
+            <text x="105" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#f97316">Per-Task Job</text>
+            <text x="105" y="210" text-anchor="middle" font-size="11" fill="#94a3b8">gVisor RuntimeClass</text>
+            <text x="105" y="226" text-anchor="middle" font-size="10" fill="#64748b">ttlSecondsAfterFinished</text>
+
+            <rect x="275" y="170" width="150" height="70" rx="10" fill="#1e1b1b" stroke="#ef4444" stroke-width="2"/>
+            <text x="350" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#f97316">NetworkPolicy</text>
+            <text x="350" y="210" text-anchor="middle" font-size="11" fill="#94a3b8">default-deny egress</text>
+            <text x="350" y="226" text-anchor="middle" font-size="10" fill="#64748b">allow-list only</text>
+
+            <rect x="470" y="170" width="200" height="70" rx="10" fill="#1e1b1b" stroke="#ef4444" stroke-width="2"/>
+            <text x="570" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#f97316">Kyverno Guardrails</text>
+            <text x="570" y="210" text-anchor="middle" font-size="11" fill="#94a3b8">no root, no priv, no hostNet</text>
+            <text x="570" y="226" text-anchor="middle" font-size="10" fill="#64748b">require gVisor RC</text>
+
+            <line x1="105" y1="110" x2="105" y2="170" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="350" y1="110" x2="350" y2="170" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="595" y1="110" x2="570" y2="170" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Allow/deny nodes -->
+            <g transform="translate(105, 280)">
+              <rect x="-40" y="-5" width="90" height="34" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+              <text x="5" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#22c55e">cluster-east</text>
+              <text x="5" y="24" text-anchor="middle" font-size="10" fill="#22c55e">ALLOW</text>
+            </g>
+            <g transform="translate(350, 280)">
+              <rect x="-40" y="-5" width="90" height="34" rx="8" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+              <text x="5" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#ef4444">cluster-west</text>
+              <text x="5" y="24" text-anchor="middle" font-size="10" fill="#ef4444">DENY</text>
+            </g>
+            <line x1="105" y1="240" x2="105" y2="275" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="350" y1="240" x2="350" y2="275" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+          </svg>
+        </div>
+        <div class="arch-note">Every tool call is recorded with tool name, arguments, and decision in its OpenTelemetry span for auditability.</div>
+      </div>
+    </div>
   </div>
 
-  <div id="sandbox" class="tab-panel">
-    <h2>Sandboxing — Running Agents Safely</h2>
-    <p>Per-task Jobs, gVisor RuntimeClass, default-deny egress NetworkPolicy, short-lived projected tokens, Kyverno admission guardrails, and auditability in every OpenTelemetry span.</p>
-    <table>
-      <thead><tr><th>Test</th><th>Result</th><th>Notes</th></tr></thead>
-      <tbody id="sandbox-results"></tbody>
-    </table>
-    <table>
-      <thead><tr><th>Metric</th><th>gVisor</th><th>runc</th><th>Notes</th></tr></thead>
-      <tbody id="sandbox-timing"></tbody>
-    </table>
+  <!-- Security tab -->
+  <div id="security" class="tab-panel">
+    <div class="section">
+      <div class="section-head">
+        <h2>Sandbox guardrails</h2>
+        <p>Kyverno admission policies enforce that every pod is safe before it runs.</p>
+      </div>
+      <div class="tracks-grid">
+        <div class="track-card sandbox">
+          <span class="track-tag">Kyverno policies (enforce)</span>
+          <ul class="track-features">
+            <li><span class="feature-mark"></span>No privileged containers</li>
+            <li><span class="feature-mark"></span>No root user (runAsNonRoot: true)</li>
+            <li><span class="feature-mark"></span>No host networking</li>
+            <li><span class="feature-mark"></span>Require gVisor RuntimeClass</li>
+          </ul>
+        </div>
+        <div class="track-card sandbox">
+          <span class="track-tag">NetworkPolicy (default-deny)</span>
+          <ul class="track-features">
+            <li><span class="feature-mark"></span>DNS (TCP/UDP 53) allowed</li>
+            <li><span class="feature-mark"></span>MCP server (TCP 8000) allowed</li>
+            <li><span class="feature-mark"></span>Internal CIDR 10.0.0.0/8 (TCP 443) allowed</li>
+            <li><span class="feature-mark"></span>Everything else dropped</li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="arch-diagram">
-    <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
-      <rect x="20" y="40" width="140" height="60" rx="6" fill="#e5e7eb" stroke="#3b82d4" stroke-width="2"/>
-      <text x="90" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">LangGraph Agent</text>
-      <text x="90" y="72" text-anchor="middle" font-size="11" fill="#57606a">base/agent</text>
-      <rect x="200" y="40" width="140" height="60" rx="6" fill="#e5e7eb" stroke="#3b82d4" stroke-width="2"/>
-      <text x="270" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">MCP Tool Server</text>
-      <text x="270" y="72" text-anchor="middle" font-size="11" fill="#57606a">base/mcp_server</text>
-      <rect x="420" y="40" width="160" height="60" rx="6" fill="#e5e7eb" stroke="#3b82d4" stroke-width="2"/>
-      <text x="500" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Local Open Model</text>
-      <text x="500" y="72" text-anchor="middle" font-size="11" fill="#57606a">MODEL_BASE_URL env var</text>
+  <!-- Demo tab -->
+  <div id="demo" class="tab-panel">
+    <div class="section">
+      <div class="section-head">
+        <h2>Run the demo</h2>
+        <p>Reproduce both tracks locally with kind.</p>
+      </div>
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px;">
+        <pre style="color: #22d3ee; font-size: 13px; line-height: 1.6;"><code># 1. Base services
+bash scripts/demo-up
 
-      <line x1="160" y1="70" x2="200" y2="70" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
-      <line x1="340" y1="70" x2="420" y2="70" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+# 2. Platform track — probes, limits, HPA, OTel, model serving
+bash scripts/run-platform
 
-      <rect x="20" y="150" width="140" height="60" rx="6" fill="#fbeeec" stroke="#b02a20" stroke-width="2"/>
-      <text x="90" y="165" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Per-Task Job</text>
-      <text x="90" y="182" text-anchor="middle" font-size="11" fill="#57606a">gVisor RuntimeClass</text>
-      <rect x="200" y="150" width="140" height="60" rx="6" fill="#fbeeec" stroke="#b02a20" stroke-width="2"/>
-      <text x="270" y="165" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">NetworkPolicy</text>
-      <text x="270" y="182" text-anchor="middle" font-size="11" fill="#57606a">default-deny egress</text>
-      <rect x="380" y="150" width="200" height="60" rx="6" fill="#fbeeec" stroke="#b02a20" stroke-width="2"/>
-      <text x="480" y="165" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Kyverno Guardrails</text>
-      <text x="480" y="182" text-anchor="middle" font-size="11" fill="#57606a">no root, no priv, no hostNet</text>
-
-      <line x1="90" y1="100" x2="90" y2="150" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
-      <line x1="270" y1="100" x2="270" y2="150" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
-      <line x1="500" y1="100" x2="480" y2="150" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
-
-      <defs>
-        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-          <polygon points="0,0 10,3 0,6" fill="#57606a"/>
-        </marker>
-      </defs>
-    </svg>
-    <div class="arch-caption">Architecture: agent calls MCP tool server which calls the local open model. Sandbox layers enforce per-task isolation.</div>
+# 3. Sandbox track — per-task Job, gVisor, NetworkPolicy, Kyverno
+bash scripts/run-sandbox</code></pre>
+      </div>
+    </div>
   </div>
 
-  <a href="https://youtu.be/placeholder" class="youtube-link" target="_blank">Watch the demo video</a>
+  <!-- Results tab -->
+  <div id="results" class="tab-panel">
+    <div class="section">
+      <div class="section-head">
+        <h2>Real results</h2>
+        <p>Live data from <code>data/results.json</code>, rendered by <code>fetch()</code>.</p>
+      </div>
 
-  <footer>
-    Apache-2.0 Licensed &middot; Built for OpenShellCon &middot; gh-pages from /docs on main
-  </footer>
+      <div style="margin-bottom: 32px;">
+        <h3 style="font-size:16px; margin-bottom:12px; color:var(--text);">Platform track runs</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Step</th><th>Duration</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody id="platform-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 32px;">
+        <h3 style="font-size:16px; margin-bottom:12px; color:var(--text);">Sandbox track — allow / deny tests</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Test</th><th>Result</th><th>Notes</th></tr></thead>
+            <tbody id="sandbox-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 32px;">
+        <h3 style="font-size:16px; margin-bottom:12px; color:var(--text);">gVisor vs runc — measured overhead</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>gVisor</th><th>runc</th><th>Notes</th></tr></thead>
+            <tbody id="timing-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="notices">
+        <b>gVisor in CI:</b> GitHub-hosted runners don't support nested virtualization, so the gVisor step was recorded locally and labeled "recorded locally" on the site. The CI workflow creates kind, runs both tracks, and fails on any unexpected result.
+      </div>
+    </div>
+  </div>
+
+  <!-- Docs tab -->
+  <div id="docs" class="tab-panel">
+    <div class="section">
+      <div class="section-head">
+        <h2>Documentation</h2>
+        <p>Repo layout and quick start.</p>
+      </div>
+      <pre style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; color: #cbd5e1; font-size: 13px; overflow-x: auto;"><code>agent-platform-lab/
+├── base/             # LangGraph agent + MCP tool server + Dockerfile (shared)
+├── track-platform/   # "Hours to Minutes": probes, limits, HPA, OTel, model serving
+├── track-sandbox/    # "Sandboxing": per-task Job, gVisor, NetworkPolicy, Kyverno
+├── scripts/          # demo-up, run-platform, run-sandbox
+├── data/results.json # real results from both tracks
+├── docs/             # github.io site (this page)
+└── .github/workflows/e2e.yml</code></pre>
+    </div>
+  </div>
+
+  <!-- Community tab -->
+  <div id="community" class="tab-panel">
+    <div class="section">
+      <div class="section-head">
+        <h2>Community</h2>
+        <p>Star the repo, watch the demo, and join the conversation.</p>
+      </div>
+      <div class="yt-card">
+        <h3>Watch the demo video</h3>
+        <p>Full walkthrough of both tracks: platform deployment and sandbox guardrails.</p>
+        <a href="https://youtu.be/placeholder" class="yt-btn" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Open on YouTube
+        </a>
+      </div>
+    </div>
+  </div>
+
 </div>
+
+<footer>
+  Apache-2.0 Licensed &nbsp;•&nbsp; Built for OpenShellCon &nbsp;•&nbsp; gh-pages from /docs on main &nbsp;•&nbsp; Vendor-neutral, no IBM product mentions
+</footer>
 
 <script>
 function openTab(evt, tabName) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   document.getElementById(tabName).classList.add('active');
-  evt.currentTarget.classList.add('active');
+  if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
 }
 
 async function loadResults() {
@@ -159,35 +590,44 @@ async function loadResults() {
     const data = await resp.json();
     const runs = data.runs || [];
 
-    const platformBody = document.getElementById('platform-results');
-    const sandboxBody = document.getElementById('sandbox-results');
-    const timingBody = document.getElementById('sandbox-timing');
+    const platformBody = document.getElementById('platform-table');
+    const sandboxBody = document.getElementById('sandbox-table');
+    const timingBody = document.getElementById('timing-table');
 
     runs.forEach(r => {
-      const tr = document.createElement('tr');
       if (r.track === 'platform') {
-        const badge = r.status === 'success' ? '<span class="badge ok">OK</span>' : '<span class="badge deny">FAIL</span>';
+        const tr = document.createElement('tr');
+        const badge = r.status === 'success' ? '<span class="badge success">OK</span>' : '<span class="badge fail">FAIL</span>';
         tr.innerHTML = `<td>${r.step}</td><td>${r.duration_seconds}s</td><td>${badge}</td><td>${r.notes || '-'}</td>`;
         platformBody.appendChild(tr);
       } else if (r.track === 'sandbox') {
         if (r.step === 'gvisor-vs-runc') {
+          const tr1 = document.createElement('tr');
+          tr1.innerHTML = `<td>Pod start time</td><td>${r.pod_start_ms} ms</td><td>${r.runc_pod_start_ms} ms</td><td>gVisor vs runc</td>`;
+          timingBody.appendChild(tr1);
           const tr2 = document.createElement('tr');
-          tr2.innerHTML = `<td>Pod start time</td><td>${r.pod_start_ms} ms</td><td>${r.runc_pod_start_ms} ms</td><td>gVisor vs runc</td>`;
+          tr2.innerHTML = `<td>Memory</td><td>${r.gvisor_memory_mb} MB</td><td>${r.runc_memory_mb} MB</td><td>gVisor vs runc</td>`;
           timingBody.appendChild(tr2);
-          const tr3 = document.createElement('tr');
-          tr3.innerHTML = `<td>Memory</td><td>${r.gvisor_memory_mb} MB</td><td>${r.runc_memory_mb} MB</td><td>gVisor vs runc</td>`;
-          timingBody.appendChild(tr3);
-        } else {
-          const badge = r.status === 'denied' ? '<span class="badge deny">DENIED</span>' : (r.status === 'measured' ? '<span class="badge measured">MEASURED</span>' : '<span class="badge ok">OK</span>');
-          tr.innerHTML = `<td>${r.step.replace(/-/g, ' ')}</td><td>${badge}</td><td>${r.notes || r.target || '-'}</td>`;
+        } else if (r.step === 'run-sandbox') {
+          const tr = document.createElement('tr');
+          const badge = r.status === 'success' ? '<span class="badge success">OK</span>' : '<span class="badge fail">FAIL</span>';
+          tr.innerHTML = `<td>Per-task agent Job</td><td>${badge}</td><td>${r.notes || 'task ' + r.task_id}</td>`;
+          sandboxBody.appendChild(tr);
+        } else if (r.status === 'denied') {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${r.step.replace(/-/g, ' ')}</td><td><span class="badge deny">DENIED</span></td><td>${r.notes || r.target || '-'}</td>`;
+          sandboxBody.appendChild(tr);
+        } else if (r.status === 'measured') {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${r.step.replace(/-/g, ' ')}</td><td><span class="badge measured">MEASURED</span></td><td>${r.notes || '-'}</td>`;
           sandboxBody.appendChild(tr);
         }
       }
     });
   } catch (e) {
-    document.getElementById('platform-results').innerHTML = '<tr><td colspan="4" class="empty">Unable to load results.json</td></tr>';
-    document.getElementById('sandbox-results').innerHTML = '<tr><td colspan="3" class="empty">Unable to load results.json</td></tr>';
-    document.getElementById('sandbox-timing').innerHTML = '<tr><td colspan="4" class="empty">Unable to load results.json</td></tr>';
+    document.getElementById('platform-table').innerHTML = '<tr><td colspan="4" class="empty">Unable to load results.json</td></tr>';
+    document.getElementById('sandbox-table').innerHTML = '<tr><td colspan="3" class="empty">Unable to load results.json</td></tr>';
+    document.getElementById('timing-table').innerHTML = '<tr><td colspan="4" class="empty">Unable to load results.json</td></tr>';
   }
 }
 
