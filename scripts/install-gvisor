@@ -13,6 +13,9 @@ tar -xjf "$TMP/gvisor.tar.bz2" -C "$TMP"
 for node in $(kind get nodes --name "$CLUSTER"); do
   docker cp "$TMP/runsc" "$node:/usr/local/bin/runsc"
   docker cp "$TMP/containerd-shim-runsc-v1" "$node:/usr/local/bin/containerd-shim-runsc-v1"
+  # runsc refuses to start sandboxes without its sidecar binaries in gvisor-bin/ next to it.
+  docker exec "$node" rm -rf /usr/local/bin/gvisor-bin
+  docker cp "$TMP/gvisor-bin" "$node:/usr/local/bin/gvisor-bin"
   docker exec "$node" bash -c 'grep -q runsc /etc/containerd/config.toml || cat >> /etc/containerd/config.toml <<EOF
 
 [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runsc]
@@ -46,6 +49,7 @@ for i in $(seq 1 60); do
   sleep 2
 done
 OUT=$(kubectl logs gvisor-probe 2>&1 || true)
+EVENTS=$(kubectl get events --field-selector involvedObject.name=gvisor-probe -o jsonpath='{range .items[*]}{.message}{"\n"}{end}' 2>&1 | tail -3 | tr '\n' ' ')
 kubectl delete pod gvisor-probe --ignore-not-found >/dev/null
-echo "probe kernel: $OUT"
+echo "probe kernel: $OUT"; echo "probe events: $EVENTS"
 echo "$OUT" | grep -q "4.4.0"
