@@ -29,7 +29,14 @@ kubectl -n kyverno rollout status deploy/kyverno-admission-controller --timeout=
 RUNTIME_HANDLER=runc
 if [ "${GVISOR:-0}" = "1" ]; then
   echo "==> gVisor (runsc) on kind node"
-  if bash "$ROOT/scripts/install-gvisor"; then RUNTIME_HANDLER=runsc; else echo "gVisor install failed; falling back to runc"; fi
+  if bash "$ROOT/scripts/install-gvisor" >/tmp/gvisor-install.log 2>&1; then
+    RUNTIME_HANDLER=runsc
+  else
+    ERR=$(tail -4 /tmp/gvisor-install.log | tr '\n' ' ' | cut -c1-300)
+    echo "gVisor install failed, falling back to runc: $ERR"
+    $REC meta "gvisor_error=$ERR"
+    echo "::warning title=gVisor::install failed, runtime is runc: ${ERR:0:200}"
+  fi
 fi
 cat <<EOF | kubectl apply -f -
 apiVersion: node.k8s.io/v1

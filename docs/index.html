@@ -692,6 +692,7 @@ async function loadResults() {
     if (m.recorded_by) parts.push('recorded by: ' + m.recorded_by);
     if (m.sandbox_runtime) parts.push('sandbox runtime: ' + m.sandbox_runtime);
     if (m.demo_up_seconds) parts.push('demo-up: ' + m.demo_up_seconds + 's');
+    if (m.gvisor_error) parts.push('gVisor not used: ' + m.gvisor_error);
     document.getElementById('results-meta').textContent = parts.length ? parts.join('  |  ') : (m.note || 'No run recorded.');
     fill('platform-table', all.filter(function (r) { return r.track === 'platform'; }), function (tr, r) {
       var o = outcome(r); cell(tr, r.name); cell(tr, r.expected); cell(tr, r.value != null ? r.value + ' ' + (r.unit || '') : r.actual);

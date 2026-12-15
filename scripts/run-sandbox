@@ -44,11 +44,18 @@ probe apiserver "Egress to Kubernetes API server"       "https://kubernetes.defa
 
 # 4. Admission guardrails: each manifest violates exactly one rule.
 echo "==> [4] admission"
+declare_rule() { case "$1" in
+  privileged) echo no-privileged;; run-as-root) echo require-non-root;; host-network) echo no-host-network;;
+  host-path) echo no-host-path;; no-runtimeclass) echo require-sandbox-runtimeclass;; esac; }
 for f in "$ROOT"/track-sandbox/tests/*.yaml; do
-  id=$(basename "$f" .yaml)
+  id=$(basename "$f" .yaml); rule=$(declare_rule "$id")
   msg=$(kubectl create -f "$f" 2>&1); rc=$?
-  if [ $rc -ne 0 ] && echo "$msg" | grep -qiE 'admission webhook|denied|blocked'; then a=deny; else a=admit; kubectl delete -f "$f" --ignore-not-found >/dev/null 2>&1; fi
-  $REC add track=sandbox id="admission-$id" name="Pod violating '$id' is rejected at admission" layer=kyverno expected=deny actual=$a "detail=$(echo "$msg" | head -c 220 | tr '\n' ' ')"
+  flat=$(echo "$msg" | tr '\n' ' ' | tr -s ' ')
+  # A pass needs the denial to come from the rule this manifest is designed to violate.
+  if [ $rc -ne 0 ] && echo "$flat" | grep -q "denied the request" && echo "$flat" | grep -q "sandbox-guardrails/$rule"; then a=deny
+  elif [ $rc -ne 0 ] && echo "$flat" | grep -q "denied the request"; then a=denied-by-other-rule
+  else a=admit; kubectl delete -f "$f" --ignore-not-found >/dev/null 2>&1; fi
+  $REC add track=sandbox id="admission-$id" name="Pod violating '$id' is rejected by rule '$rule'" layer=kyverno expected=deny actual=$a "detail=$(echo "$flat" | grep -o 'policy sandbox-guardrails/[a-z-]* fail[^.]*' | head -1)"
 done
 
 # 5. Short-lived, audience-bound service-account token (TokenRequest; API minimum lifetime is 10 minutes).
